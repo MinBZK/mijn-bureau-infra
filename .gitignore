@@ -39,6 +39,10 @@ debug.log
 
 /output/
 
+# Generated ArgoCD prototype artifacts (values contain derived secrets).
+# Publish to a scratch branch explicitly with `git add -f`.
+/gitops/generated/
+
 # Local environment overrides
 /helmfile/environments/local/
 

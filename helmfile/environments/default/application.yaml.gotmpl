@@ -233,6 +233,12 @@ application:
     namespace: ~
     secretKey: {{ derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "contacts" "secretkey" | sha1sum | quote }}
     saltKey: {{ derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "contacts" "saltkey" | sha1sum | quote }}
+    # libphonenumber region applied to numbers typed without a country code.
+    phoneDefaultRegion: "NL"
+    # Client CIDRs that may reach the Django admin through the frontend proxy.
+    # The default keeps /admin off the public host (403); break-glass access is
+    # a `kubectl port-forward` to the backend service.
+    adminIpAllowlist: "127.0.0.1/32 ::1/128"
 
   # calendars is a calendar and scheduling application from LaSuite
   calendars:
