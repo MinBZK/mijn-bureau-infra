@@ -1,6 +1,8 @@
 {{- $hostname := printf "%s.%s" .Values.global.hostname.contacts .Values.global.domain }}
 {{- $sslPostfix := ternary "s" "" (.Values.global.tls.enabled | default true) }}
 {{- $baseUrl := printf "http%s://%s" $sslPostfix $hostname }}
+{{- $gaufreEnabled := and (dig "gaufre" "enabled" true .Values.global) (.Values.application.branding.enabled) }}
+{{- $brandingBase := printf "http%s://%s.%s" $sslPostfix (index .Values.global.hostname "branding") .Values.global.domain }}
 
 secrets:
   external: false
@@ -193,6 +195,12 @@ frontend:
     CONTACTS_FRONTEND_BACKEND_SERVER: "contacts-backend:80"
     CONTACTS_FRONTEND_TRUSTED_PROXIES: "private_ranges"
     DJANGO_ADMIN_URL: admin
+    {{- if $gaufreEnabled }}
+    # La Gaufre app switcher (exposed through the backend /config endpoint).
+    FRONTEND_LAGAUFRE_ENABLED: "true"
+    FRONTEND_LAGAUFRE_WIDGET_PATH: {{ printf "%s/gaufre/lagaufre.js" $brandingBase | quote }}
+    FRONTEND_LAGAUFRE_WIDGET_API_URL: {{ printf "%s/gaufre/services.json" $brandingBase | quote }}
+    {{- end }}
   extraVolumes:
     - name: tmp
       emptyDir: {}

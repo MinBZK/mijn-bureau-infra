@@ -127,7 +127,8 @@ service_turn:
   {{- if .Values.application.livekit.turn.enabled }}
   extraPorts:
     {{- range $port := untilStep $turnRelayStart (int (add (int64 $turnRelayEnd) 1)) 1 }}
-    - name: turn-relay-{{ $port }}
+    # Port names are limited to 15 characters (IANA_SVC_NAME).
+    - name: turn-rly-{{ $port }}
       port: {{ $port }}
       targetPort: {{ $port }}
       protocol: UDP
