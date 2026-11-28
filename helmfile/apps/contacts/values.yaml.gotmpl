@@ -150,6 +150,28 @@ backend:
     LOGOUT_REDIRECT_URL: "https://{{ .Values.global.hostname.bureaublad }}.{{ .Values.global.domain }}"
     OIDC_REDIRECT_ALLOWED_HOSTS: {{ $hostname | quote }}
     FEATURE_CARDDAV: "True"
+    # Language and phone parsing. LaSuite settings use the <lang>-<region>
+    # form; keep the default locale and region overridable per install.
+    LANGUAGE_CODE: {{ ternary "nl-nl" "en-us" (eq (.Values.global.defaultLocale | default "nl") "nl") | quote }}
+    # libphonenumber region applied to numbers typed without a country code.
+    CONTACTS_PHONE_DEFAULT_REGION: {{ .Values.application.contacts.phoneDefaultRegion | default "NL" | quote }}
+    # Entitlements answer `can_access` and `is_admin`. The local backend lets
+    # every authenticated user in and makes no one org admin; DeployCenter is
+    # the only other backend and MijnBureau does not run it.
+    ENTITLEMENTS_BACKEND: "core.entitlements.backends.local.LocalEntitlementsBackend"
+    {{- if .Values.application.messages.enabled }}
+    # "Send a message" on a contact card opens Messages instead of the OS
+    # mail client. Messages has no user-independent compose URL yet, so this
+    # lands on the inbox; the `to` parameter is inert upstream.
+    FRONTEND_MESSAGES_COMPOSE_URL: {{ printf "http%s://%s.%s/?to={email}" $sslPostfix (index .Values.global.hostname "messages") .Values.global.domain | quote }}
+    {{- end }}
+    {{- if $gaufreEnabled }}
+    # La Gaufre app switcher. The SPA reads these from the backend
+    # /config endpoint, not from the frontend container.
+    FRONTEND_LAGAUFRE_ENABLED: "true"
+    FRONTEND_LAGAUFRE_WIDGET_PATH: {{ printf "%s/gaufre/lagaufre.js" $brandingBase | quote }}
+    FRONTEND_LAGAUFRE_WIDGET_API_URL: {{ printf "%s/gaufre/services.json" $brandingBase | quote }}
+    {{- end }}
 
 worker:
   replicas: {{ .Values.autoscaling.horizontal.contacts.worker.minReplicas | default 1 }}
@@ -168,6 +190,10 @@ worker:
 
 frontend:
   replicas: {{ .Values.autoscaling.horizontal.contacts.frontend.minReplicas | default 1 }}
+  logoOverride:
+    # MijnBureau brand colours for the header icon (the image ships the
+    # upstream LaSuite palette).
+    enabled: {{ .Values.application.branding.enabled }}
   image:
     registry: {{ (coalesce .Values.container.contacts_frontend.registry .Values.container.default.registry) | quote }}
     repository: {{ .Values.container.contacts_frontend.repository | quote }}
@@ -186,6 +212,12 @@ frontend:
     readiness:
       path: /__lbheartbeat__
       initialDelaySeconds: 10
+  # Django admin is not publicly routed, matching the other LaSuite apps:
+  # Caddy answers 403 to every client outside the list. The loopback entry is
+  # what a `kubectl port-forward` sees. Set
+  # application.contacts.adminIpAllowlist to a CIDR list (for example
+  # "0.0.0.0/0 ::/0") to publish it through the frontend host.
+  adminIpAllowlist: {{ .Values.application.contacts.adminIpAllowlist | default "127.0.0.1/32 ::1/128" | quote }}
   # Caddy proxies the backend paths and needs writable HOME/XDG dirs.
   envVars:
     PORT: "8080"
@@ -196,10 +228,10 @@ frontend:
     CONTACTS_FRONTEND_TRUSTED_PROXIES: "private_ranges"
     DJANGO_ADMIN_URL: admin
     {{- if $gaufreEnabled }}
-    # La Gaufre app switcher (exposed through the backend /config endpoint).
-    FRONTEND_LAGAUFRE_ENABLED: "true"
-    FRONTEND_LAGAUFRE_WIDGET_PATH: {{ printf "%s/gaufre/lagaufre.js" $brandingBase | quote }}
-    FRONTEND_LAGAUFRE_WIDGET_API_URL: {{ printf "%s/gaufre/services.json" $brandingBase | quote }}
+    # La Gaufre loads its script and services.json from the branding host;
+    # the default CSP allows the app origin only.
+    CONTACTS_FRONTEND_CSP_SCRIPT_SRC: {{ $brandingBase | quote }}
+    CONTACTS_FRONTEND_CSP_CONNECT_SRC: {{ $brandingBase | quote }}
     {{- end }}
   extraVolumes:
     - name: tmp

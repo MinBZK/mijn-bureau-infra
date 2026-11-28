@@ -2,6 +2,22 @@
 
 This file tells coding agents how to run, test, and validate this repository.
 
+## This is a template repository
+
+This repository is the **upstream template** that other organisations
+use to install MijnBureau on their own cluster. It ships `helmfile/environments/`
+with `default`, plus the `demo` and `production` examples. Downstream operators
+add their own environment directory (values, secrets, cluster-specific settings)
+and keep this repository as their base.
+
+Treat every change as a change to a product used by unknown installs:
+
+- **Never hardcode install-specific values**
+- **Many other installs use this repo as a basis.**
+- **New behaviour must be opt-in**
+- **Validate generically**
+- **Documentation is part of the deliverable.**
+
 ## Scope
 
 You work in an infrastructure repository that uses Helmfile, Conftest, and Docusaurus.

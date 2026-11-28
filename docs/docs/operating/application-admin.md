@@ -149,7 +149,8 @@ Add users, clients and roles in the values file instead.
 Docs, Drive, Meet, Conversations, Projects, Contacts, Calendars, Dictaphone,
 Messages, Find and Menshen are Django applications with a full Django admin.
 That admin is **not exposed publicly** by default; the public hostnames only
-serve the application (the SPA answers `/admin/` with its own 404 page).
+serve the application (the SPA answers `/admin/` with its own 404 page, and
+Contacts answers `403` from its proxy).
 Break-glass access is a port-forward to the backend service:
 
 ```bash

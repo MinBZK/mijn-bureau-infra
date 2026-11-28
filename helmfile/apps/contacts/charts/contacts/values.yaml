@@ -136,6 +136,16 @@ frontend:
   pdb:
     enabled: true
 
+  ## @param frontend.logoOverride.enabled Mount the MijnBureau-branded logo over /logo.svg
+  logoOverride:
+    enabled: false
+
+  ## @param frontend.adminIpAllowlist Space-separated CIDR list allowed on the Django admin URL
+  ## The frontend proxy answers 403 to clients outside the list. Empty means no
+  ## filtering (upstream default: 0.0.0.0/0 ::/0). The client address is the
+  ## X-Forwarded-For entry set by the trusted upstream proxy, not the client header.
+  adminIpAllowlist: ""
+
   image:
     registry: ""
     repository: "suitenumerique/contacts-frontend"

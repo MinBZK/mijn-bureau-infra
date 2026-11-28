@@ -1,0 +1,12 @@
+{{- if .Values.frontend.logoOverride.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "contacts.fullname" . }}-logo
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+    {{- include "contacts.common.labels" (list . "frontend") | nindent 4 }}
+data:
+  logo.svg: |
+{{ .Files.Get "files/logo.svg" | nindent 4 }}
+{{- end }}
