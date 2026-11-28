@@ -1,3 +1,4 @@
+{{- if .Values.cronjob.create }}
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -83,3 +84,4 @@ spec:
       volumes:
         - name: empty-dir
           emptyDir: {}
+{{- end }}

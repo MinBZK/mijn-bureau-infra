@@ -57,6 +57,12 @@ spec:
         - port: {{ .Values.livekit.config.turn.udp_port }}
           protocol: UDP
         {{- end }}
+        {{- if .Values.livekit.config.turn.relay_range_start }}
+        {{- range $port := untilStep (int .Values.livekit.config.turn.relay_range_start)  (int ( add (int64 .Values.livekit.config.turn.relay_range_end) 1)) 1 }}
+        - port: {{  $port }}
+          protocol: UDP
+        {{- end }}
+        {{- end }}
         {{- end }}
         {{- range .Values.livekit.extraContainerPorts }}
         - port: {{ .containerPort }}

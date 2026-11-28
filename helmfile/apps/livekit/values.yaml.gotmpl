@@ -4,6 +4,11 @@
   first key for legacy single-key configurations without it.
 */ -}}
 {{- $livekitKeys := deepCopy .Values.application.livekit.keys -}}
+{{- $shards := .Values.application.livekit.shards | default dict -}}
+{{- $shardCount := int ($shards.count | default 1) -}}
+{{- $shardIPs := $shards.loadBalancerIPs | default list -}}
+{{- $turnRelayStart := int (.Values.application.livekit.turn.relayRangeStart | default 30101) -}}
+{{- $turnRelayEnd := int (.Values.application.livekit.turn.relayRangeEnd | default 30109) -}}
 {{- $meetKeyName := "apikey" -}}
 {{- if not (hasKey $livekitKeys "apikey") -}}
 {{- $meetKeyName = $livekitKeys | keys | first -}}
@@ -53,8 +58,15 @@ livekit:
   resources: {{ .Values.resource.livekit.livekit | default dict | toYaml | nindent 4 }}
   podSecurityContext: {{ .Values.security.default.podSecurityContext | toYaml | nindent 4 }}
   containerSecurityContext:  {{ .Values.security.default.containerSecurityContext | toYaml | nindent 4 }}
+  # One shard = one single-replica Deployment with its own external IP. A room
+  # stays on the node that created it, so shards cannot share a LoadBalancer.
+  shards:
+    count: {{ $shardCount }}
+    loadBalancerIPs: {{ $shardIPs | toYaml | nindent 6 }}
   autoscaling:
-    hpa: {{ .Values.autoscaling.horizontal.livekit | toYaml | nindent 6 }}
+    # An HPA cannot add a LoadBalancer IP, so scaling out is expressed as a
+    # shard count instead; the HPA is only meaningful for a single server.
+    hpa: {{ if gt $shardCount 1 }}{{ set (deepCopy .Values.autoscaling.horizontal.livekit) "enabled" false | toYaml | nindent 6 }}{{ else }}{{ .Values.autoscaling.horizontal.livekit | toYaml | nindent 6 }}{{ end }}
   pdb: {{ .Values.pdb.livekit | toYaml | nindent 4 }}
 
   config:
@@ -70,6 +82,13 @@ livekit:
       # it out of the Service/NetworkPolicy templates too).
       tls_port: 0
       external_tls: false
+      # Relay allocations are handed out on the TURN node; these UDP ports must
+      # be reachable through the TURN LoadBalancer (see service_turn.extraPorts)
+      # or media relayed over TURN is dropped.
+      {{- if .Values.application.livekit.turn.enabled }}
+      relay_range_start: {{ $turnRelayStart }}
+      relay_range_end: {{ $turnRelayEnd }}
+      {{- end }}
       {{- if .Values.application.livekit.turnTLSecretName }}
       client_cert_file: /etc/livekit_certs/tls.crt
       client_key_file: /etc/livekit_certs/tls.key
@@ -100,11 +119,26 @@ livekit:
 
 # Separate LoadBalancer service for the embedded TURN server (only rendered
 # when livekit.config.turn.enabled). DNS for turn-<hostname>.<domain> must
-# point at its address; it is MetalLB-assigned unless pinned below.
+# point at its address; it is MetalLB-assigned unless pinned below. The service
+# keeps a single endpoint (shard 1), because TURN relay ports are allocated on
+# the node that runs the TURN pod.
 service_turn:
   loadBalancerIP: {{ .Values.application.livekit.turn.loadBalancerIP | default "" | quote }}
+  {{- if .Values.application.livekit.turn.enabled }}
+  extraPorts:
+    {{- range $port := untilStep $turnRelayStart (int (add (int64 $turnRelayEnd) 1)) 1 }}
+    - name: turn-relay-{{ $port }}
+      port: {{ $port }}
+      targetPort: {{ $port }}
+      protocol: UDP
+    {{- end }}
+  {{- end }}
 
 cronjob:
+  # With sharding every shard pins its own external IP, so there is no assigned
+  # address to copy into NODE_IP (the sync also fights Helm's ownership of the
+  # Deployment). The single-server path keeps the hourly sync.
+  create: {{ if gt $shardCount 1 }}false{{ else }}true{{ end }}
   image:
     registry: {{(coalesce .Values.container.kubectl.registry .Values.container.default.registry) | quote }}
     repository: {{ .Values.container.kubectl.repository | quote }}

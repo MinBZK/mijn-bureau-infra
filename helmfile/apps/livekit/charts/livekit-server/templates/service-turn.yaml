@@ -61,4 +61,9 @@ spec:
   {{- $podLabels := include "common.tplvalues.merge" (dict "values" (list .Values.livekit.podLabels .Values.commonLabels) "context" .) | fromYaml }}
   selector: {{- include "common.labels.matchLabels" ( dict "customLabels" $podLabels "context" $ ) | nindent 4 }}
     app.kubernetes.io/component: livekit-server
+    {{- /* TURN relay allocations land on the node that owns the TURN pod, so the
+           shared TURN LoadBalancer must keep exactly one endpoint: shard 1. */}}
+    {{- if gt (int (.Values.livekit.shards.count | default 1)) 1 }}
+    livekit.mijnbureau.nl/shard: "1"
+    {{- end }}
 {{ end }}
