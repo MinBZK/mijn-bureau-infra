@@ -18,7 +18,11 @@ autoscaling:
       maxReplicas: 3
       targetCPU: 75
     livekit:
-      enabled: true
+      # LiveKit pins a room and its media to one node and advertises a single
+      # NODE_IP, so an HPA would create replicas that all claim the same
+      # external address and break media. Scale out with
+      # application.livekit.shards.count instead (one LoadBalancer IP per shard).
+      enabled: false
       minReplicas: 1
       maxReplicas: 3
       targetCPU: 60

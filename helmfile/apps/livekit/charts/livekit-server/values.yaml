@@ -132,8 +132,26 @@ livekit:
   runtimeClassName: ""
 
   ## @param livekit.replicaCount Number of livekit_server replicas to deploy
+  ## Ignored when livekit.shards.count is greater than 1: every shard runs exactly one replica.
   ##
   replicaCount: 1
+
+  ## LiveKit horizontal scaling (sharding).
+  ## LiveKit pins a room, and all of its media, to the node that created it, so
+  ## two server pods cannot share one LoadBalancer: each shard advertises its own
+  ## external IP through NODE_IP and has its own LoadBalancer Service. Shards are
+  ## single-replica Deployments that share one ConfigMap, Secret and Redis (Redis
+  ## routes API calls to the node that owns the room).
+  ## The HPA does not apply to a sharded SFU, because it cannot add a
+  ## LoadBalancer IP. Scaling is done by changing the shard count.
+  ## Shard 1 keeps the unsuffixed object names (livekit-server /
+  ## livekit-livekit-server); shards 2..N are suffixed with -<n>.
+  ## @param livekit.shards.count Number of LiveKit SFU shards (1 = single server)
+  ## @param livekit.shards.loadBalancerIPs One external IP per shard, in shard order (required when count > 1)
+  ##
+  shards:
+    count: 1
+    loadBalancerIPs: []
 
   ## @param livekit.extraContainerPorts Optionally specify extra list of additional ports for livekit_server containers
   ## e.g:
@@ -574,6 +592,12 @@ service_livekit:
   ## @param service.type livekit_server service type
   ##
   type: LoadBalancer
+  ## @param service.pinNodePorts Pin nodePort == port for the first shard
+  ## nodePorts are cluster-wide unique per protocol, so only the first shard can
+  ## keep the historical pinned values; additional shards get controller-assigned
+  ## nodePorts for the same ports.
+  ##
+  pinNodePorts: true
   ## @param service.clusterIP livekit_server service Cluster IP
   ## e.g.:
   ## clusterIP: None

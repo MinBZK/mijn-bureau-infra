@@ -86,6 +86,15 @@ application:
     loadBalancerIP: ~ # initial ip address for loadbalancer, cronjob will update it every hour
     portRangeStart: 30001 # UDP port range for loadbalancer
     portRangeEnd: 30009
+    # Horizontal scaling of the SFU. LiveKit pins a room and its media to the
+    # node that created it, so replicas cannot share one LoadBalancer: every
+    # shard is a single-replica Deployment with its own external IP (NODE_IP)
+    # and its own LoadBalancer service. All shards share one Redis. One IP per
+    # shard is required; count > 1 turns the HPA into a no-op. Shard 1 keeps the
+    # unsuffixed object names, extra shards are suffixed -2..-N.
+    shards:
+      count: 1
+      loadBalancerIPs: []
     turnTLSecretName: ~
     # LiveKit's embedded TURN server (UDP). Helps participants behind
     # firewalls that block the RTC high-port range. Enabling creates an extra
@@ -93,6 +102,10 @@ application:
     turn:
       enabled: false
       loadBalancerIP: ~ # optional pin, otherwise the LB controller assigns
+      # Relay allocations are served from the TURN node, so these UDP ports are
+      # published on the TURN LoadBalancer as well.
+      relayRangeStart: 30101
+      relayRangeEnd: 30109
     keys:
       apikey: {{ derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "livekit" "apikey" | sha1sum | quote }}
       # Dedicated key for Element Call (lk-jwt-service); deliberately separate

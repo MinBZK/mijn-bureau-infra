@@ -3,64 +3,90 @@
 SPDX-License-Identifier: APACHE-2.0
 */}}
 
+{{- $root := . -}}
+{{- $shards := include "livekit_server.shards" $root | fromYamlArray -}}
+{{- range $shard := $shards }}
+---
 apiVersion: v1
 kind: Service
 metadata:
-  name: livekit-{{ template "common.names.fullname" . }}
-  namespace: {{ include "common.names.namespace" . | quote }}
-  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+  name: {{ $shard.serviceName }}
+  namespace: {{ include "common.names.namespace" $root | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" $root.Values.commonLabels "context" $root ) | nindent 4 }}
     app.kubernetes.io/component: livekit-server
-  {{- if or .Values.service_livekit.annotations .Values.commonAnnotations }}
-  {{- $annotations := include "common.tplvalues.merge" (dict "values" (list .Values.service_livekit.annotations .Values.commonAnnotations) "context" .) }}
-  annotations: {{- include "common.tplvalues.render" ( dict "value" $annotations "context" $ ) | nindent 4 }}
+    {{- if $shard.sharded }}
+    livekit.mijnbureau.nl/shard: {{ $shard.index | quote }}
+    {{- end }}
+  {{- if or $root.Values.service_livekit.annotations $root.Values.commonAnnotations }}
+  {{- $annotations := include "common.tplvalues.merge" (dict "values" (list $root.Values.service_livekit.annotations $root.Values.commonAnnotations) "context" $root) }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" $annotations "context" $root ) | nindent 4 }}
   {{- end }}
 spec:
-  type: {{ .Values.service_livekit.type }}
-  {{- if and .Values.service_livekit.clusterIP (eq .Values.service_livekit.type "ClusterIP") }}
-  clusterIP: {{ .Values.service_livekit.clusterIP }}
+  type: {{ $root.Values.service_livekit.type }}
+  {{- if and $root.Values.service_livekit.clusterIP (eq $root.Values.service_livekit.type "ClusterIP") }}
+  clusterIP: {{ $root.Values.service_livekit.clusterIP }}
   {{- end }}
-  {{- if .Values.service_livekit.sessionAffinity }}
-  sessionAffinity: {{ .Values.service_livekit.sessionAffinity }}
+  {{- if $root.Values.service_livekit.sessionAffinity }}
+  sessionAffinity: {{ $root.Values.service_livekit.sessionAffinity }}
   {{- end }}
-  {{- if .Values.service_livekit.sessionAffinityConfig }}
-  sessionAffinityConfig: {{- include "common.tplvalues.render" (dict "value" .Values.service_livekit.sessionAffinityConfig "context" $) | nindent 4 }}
+  {{- if $root.Values.service_livekit.sessionAffinityConfig }}
+  sessionAffinityConfig: {{- include "common.tplvalues.render" (dict "value" $root.Values.service_livekit.sessionAffinityConfig "context" $root) | nindent 4 }}
   {{- end }}
-  {{- if or (eq .Values.service_livekit.type "LoadBalancer") (eq .Values.service_livekit.type "NodePort") }}
-  externalTrafficPolicy: {{ .Values.service_livekit.externalTrafficPolicy | quote }}
+  {{- if or (eq $root.Values.service_livekit.type "LoadBalancer") (eq $root.Values.service_livekit.type "NodePort") }}
+  externalTrafficPolicy: {{ $root.Values.service_livekit.externalTrafficPolicy | quote }}
   {{- end }}
-  {{- if and (eq .Values.service_livekit.type "LoadBalancer") (not (empty .Values.service_livekit.loadBalancerSourceRanges)) }}
-  loadBalancerSourceRanges: {{ .Values.service_livekit.loadBalancerSourceRanges }}
+  {{- if and (eq $root.Values.service_livekit.type "LoadBalancer") (not (empty $root.Values.service_livekit.loadBalancerSourceRanges)) }}
+  loadBalancerSourceRanges: {{ $root.Values.service_livekit.loadBalancerSourceRanges }}
   {{- end }}
-  {{- if and (eq .Values.service_livekit.type "LoadBalancer") (not (empty .Values.service_livekit.loadBalancerIP)) }}
-  loadBalancerIP: {{ .Values.service_livekit.loadBalancerIP }}
+  {{- /* Each shard pins its own external IP (NODE_IP). service_livekit.loadBalancerIP
+         is kept for single-shard installations that set it explicitly. */}}
+  {{- $loadBalancerIP := $shard.nodeIP }}
+  {{- if and (not $shard.sharded) (not (empty $root.Values.service_livekit.loadBalancerIP)) }}
+  {{- $loadBalancerIP = $root.Values.service_livekit.loadBalancerIP }}
   {{- end }}
+  {{- if and (eq $root.Values.service_livekit.type "LoadBalancer") (not (empty $loadBalancerIP)) }}
+  loadBalancerIP: {{ $loadBalancerIP }}
+  {{- end }}
+  {{- /* nodePorts are cluster-wide unique per protocol: only shard 1 can keep
+         the historical pinned values, later shards get assigned ones. */}}
+  {{- $pinNodePorts := and $root.Values.service_livekit.pinNodePorts (eq (int $shard.index) 1) }}
   ports:
-    {{- if .Values.livekit.config.rtc.port_range_start }}
-    {{- range $port := untilStep (int .Values.livekit.config.rtc.port_range_start)  (int ( add (int64 .Values.livekit.config.rtc.port_range_end) 1)) 1 }}
+    {{- if $root.Values.livekit.config.rtc.port_range_start }}
+    {{- range $port := untilStep (int $root.Values.livekit.config.rtc.port_range_start)  (int ( add (int64 $root.Values.livekit.config.rtc.port_range_end) 1)) 1 }}
     - name: port-{{  $port }}
       port: {{  $port  }}
+      {{- if $pinNodePorts }}
       nodePort: {{  $port  }}
+      {{- end }}
       targetPort: port-{{  $port }}
       protocol: UDP
     {{- end }}
     {{- end }}
-    {{- if .Values.livekit.config.rtc.tcp_port }}
+    {{- if $root.Values.livekit.config.rtc.tcp_port }}
     - name: rtc-tcp
-      port: {{ .Values.livekit.config.rtc.tcp_port }}
+      port: {{ $root.Values.livekit.config.rtc.tcp_port }}
       protocol: TCP
-      nodePort: {{ .Values.livekit.config.rtc.tcp_port }}
+      {{- if $pinNodePorts }}
+      nodePort: {{ $root.Values.livekit.config.rtc.tcp_port }}
+      {{- end }}
       targetPort: rtc-tcp
     {{- end }}
-    {{- if  .Values.livekit.config.rtc.udp_port }}
+    {{- if  $root.Values.livekit.config.rtc.udp_port }}
     - name: rtc-udp
-      port: {{ .Values.livekit.config.rtc.udp_port }}
+      port: {{ $root.Values.livekit.config.rtc.udp_port }}
+      {{- if $pinNodePorts }}
+      nodePort: {{ $root.Values.livekit.config.rtc.udp_port }}
+      {{- end }}
       protocol: UDP
-      nodePort: {{ .Values.livekit.config.rtc.udp_port }}
       targetPort: rtc-udp
     {{- end }}
-    {{- if .Values.service_livekit.extraPorts }}
-    {{- include "common.tplvalues.render" (dict "value" .Values.service_livekit.extraPorts "context" $) | nindent 4 }}
+    {{- if $root.Values.service_livekit.extraPorts }}
+    {{- include "common.tplvalues.render" (dict "value" $root.Values.service_livekit.extraPorts "context" $root) | nindent 4 }}
     {{- end }}
-  {{- $podLabels := include "common.tplvalues.merge" (dict "values" (list .Values.livekit.podLabels .Values.commonLabels) "context" .) | fromYaml }}
-  selector: {{- include "common.labels.matchLabels" ( dict "customLabels" $podLabels "context" $ ) | nindent 4 }}
+  {{- $podLabels := include "common.tplvalues.merge" (dict "values" (list $root.Values.livekit.podLabels $root.Values.commonLabels) "context" $root) | fromYaml }}
+  selector: {{- include "common.labels.matchLabels" ( dict "customLabels" $podLabels "context" $root ) | nindent 4 }}
     app.kubernetes.io/component: livekit-server
+    {{- if $shard.sharded }}
+    livekit.mijnbureau.nl/shard: {{ $shard.index | quote }}
+    {{- end }}
+{{- end }}
