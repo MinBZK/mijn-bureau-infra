@@ -25,6 +25,11 @@
 {{- $aiModel := .Values.ai.llm.model | default (ternary .Values.application.ollama.model "" $ollamaEnabled) }}
 {{- $aiHost := .Values.ai.llm.endpoint.host | default (ternary "ollama" "" $ollamaEnabled) }}
 {{- $aiEnabled := and (not (empty $aiModel)) (not (empty $aiHost)) }}
+{{- $gaufreEnabled := and (dig "gaufre" "enabled" true .Values.global) (.Values.application.branding.enabled) }}
+{{- $brandingBase := printf "http%s://%s.%s" $sslPostfix (index .Values.global.hostname "branding") .Values.global.domain }}
+{{- /* La Gaufre app switcher. Both keys are required by the frontend; {} keeps
+  the deprecated NEXT_PUBLIC_* fallback and disables the widget. */}}
+{{- $gaufreConfig := ternary (printf `{"api_url": "%s/gaufre/services.json", "path": "%s/gaufre/lagaufre.js"}` $brandingBase $brandingBase) "{}" $gaufreEnabled }}
 
 {{- /* Fixed feature env vars shared by backend and worker; policy choices
   (limits, retention, offload, anti-abuse) are hardcoded here; anything else
@@ -43,7 +48,7 @@
   (dict "name" "MAX_RECIPIENTS_PER_MESSAGE" "value" "200")
   (dict "name" "FRONTEND_SILENT_LOGIN_ENABLED" "value" "true")
   (dict "name" "FEATURE_THREAD_SNIPPET" "value" "true")
-  (dict "name" "FRONTEND_LAGAUFRE_WIDGET_CONFIG" "value" "{}")
+  (dict "name" "FRONTEND_LAGAUFRE_WIDGET_CONFIG" "value" $gaufreConfig)
 }}
 {{- if .Values.application.messages.rspamd.enabled | default true }}
 {{- /* Spam/sender-auth pipeline (upstream docs/spam.md): every external
@@ -65,8 +70,8 @@
 {{- end }}
 # FEATURE_THREAD_SNIPPET enables the preview line under each thread subject;
 # the backlog is rebuilt by the job.threadSnippetsBackfill hook job.
-# FRONTEND_LAGAUFRE_WIDGET_CONFIG={} kills the deprecated NEXT_PUBLIC_*
-# build-time fallback: with api_url/path unset the widget is not rendered.
+# FRONTEND_LAGAUFRE_WIDGET_CONFIG is built above from the branding host;
+# when gaufre is disabled it stays {} and the widget is not rendered.
 {{- $calendarsBase := printf "https://%s.%s" .Values.global.hostname.calendars .Values.global.domain }}
 {{- $calendarsChannelHex := "" }}
 {{- $calendarsChannelId := "" }}

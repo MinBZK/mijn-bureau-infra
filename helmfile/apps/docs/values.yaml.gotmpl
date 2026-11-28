@@ -2,6 +2,12 @@
 {{- $sslPostfix := ternary "s" "" (.Values.global.tls.enabled | default true) }}
 {{- $baseUrl := printf "http%s://%s" $sslPostfix $hostname }}
 {{- $redisUrl := printf "redis://default:%s@%s:%d/1" .Values.cache.docs.password .Values.cache.docs.host .Values.cache.docs.port -}}
+{{- $gaufreEnabled := and (dig "gaufre" "enabled" true .Values.global) (.Values.application.branding.enabled) }}
+{{- $brandingBase := printf "http%s://%s.%s" $sslPostfix (index .Values.global.hostname "branding") .Values.global.domain }}
+{{- /* Docs renders La Gaufre from theme_customization.waffle; both URLs point
+  at the widget and service list self-hosted by the branding release. An empty
+  object disables it (Waffle returns null without apiUrl/data). */}}
+{{- $gaufreWaffle := ternary (printf `{"widgetPath":"%s/gaufre/lagaufre.js","apiUrl":"%s/gaufre/services.json"}` $brandingBase $brandingBase) "{}" $gaufreEnabled }}
 
 secrets:
   external: {{ eq (dig "secrets" "backend" "derived" .Values) "external" }}
@@ -609,7 +615,8 @@ backend:
             "accessibility_statement": "",
             "legal_notice": ""
           }
-        }
+        },
+        "waffle": {{ $gaufreWaffle }}
       }
 
 frontend:

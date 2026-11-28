@@ -8,6 +8,8 @@
 {{- $pdb := .Values.pdb | default dict }}
 {{- $messagesChannelHex := derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "calendars" "messages-calendars-channel-id" | sha256sum | trunc 32 }}
 {{- $messagesChannelId := printf "%s-%s-%s-%s-%s" (substr 0 8 $messagesChannelHex) (substr 8 12 $messagesChannelHex) (substr 12 16 $messagesChannelHex) (substr 16 20 $messagesChannelHex) (substr 20 32 $messagesChannelHex) }}
+{{- $gaufreEnabled := and (dig "gaufre" "enabled" true .Values.global) (.Values.application.branding.enabled) }}
+{{- $brandingBase := printf "http%s://%s.%s" $sslPostfix (index .Values.global.hostname "branding") .Values.global.domain }}
 
 secrets:
   external: {{ eq (dig "secrets" "backend" "derived" .Values) "external" }}
@@ -62,6 +64,17 @@ backend:
   languageCode: {{ ternary "nl-nl" "en-us" (eq (.Values.global.defaultLocale | default "nl") "nl") | quote }}
   frontendTheme: "default"
   frontendSilentLoginEnabled: true
+  {{- if $gaufreEnabled }}
+  # La Gaufre app switcher. The backend exposes these through /config; the
+  # frontend only renders the widget when all three are set.
+  extraEnvVars:
+    - name: FRONTEND_LAGAUFRE_ENABLED
+      value: "true"
+    - name: FRONTEND_LAGAUFRE_WIDGET_PATH
+      value: {{ printf "%s/gaufre/lagaufre.js" $brandingBase | quote }}
+    - name: FRONTEND_LAGAUFRE_WIDGET_API_URL
+      value: {{ printf "%s/gaufre/services.json" $brandingBase | quote }}
+  {{- end }}
   {{- if .Values.application.meet.enabled }}
   meetBaseUrl: {{ printf "https://%s.%s" .Values.global.hostname.meet .Values.global.domain | quote }}
   {{- end }}

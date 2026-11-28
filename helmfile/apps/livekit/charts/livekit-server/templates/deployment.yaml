@@ -183,7 +183,8 @@ spec:
             {{- end }}
             {{- if $root.Values.livekit.config.turn.relay_range_start }}
             {{- range $port := untilStep (int $root.Values.livekit.config.turn.relay_range_start)  (int ( add (int64 $root.Values.livekit.config.turn.relay_range_end) 1)) 1 }}
-            - name: turn-relay-{{  $port }}
+            {{- /* Port names are limited to 15 characters (IANA_SVC_NAME). */}}
+            - name: turn-rly-{{  $port }}
               containerPort: {{  $port  }}
               protocol: UDP
             {{- end }}

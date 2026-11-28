@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.440 -1.440 38.880 38.880" width="38.88" height="38.88">
+  <!-- Bureaublad header mark (<span class="rh-logo-mark">MB</span>), recoloured
+       to the Docs icon palette: #2845C1 blue and #C9191E red, white tile. -->
+  <rect x="0" y="0" width="36" height="36" fill="#ffffff"/>
+  <text x="18" y="18" text-anchor="middle" dominant-baseline="central"
+        font-family="RijksSansVF, 'Fira Sans', 'Segoe UI', Arial, sans-serif"
+        font-size="13.6" font-weight="700" letter-spacing="0.544"><tspan fill="#2845C1">M</tspan><tspan fill="#C9191E">B</tspan></text>
+</svg>

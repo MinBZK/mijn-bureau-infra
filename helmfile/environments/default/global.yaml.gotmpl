@@ -4,6 +4,12 @@ global:
   # Extra hostnames served in addition to the per-app subdomains. They get a
   # Gateway certificate and are routed to Bureaublad.
   domainAliases: []
+  # La Gaufre is the LaSuite app switcher shown in the header of the
+  # applications that support it. The widget and its service list are
+  # self-hosted by the branding release (static.<domain>/gaufre/...), so this
+  # only toggles the per-app wiring. Requires application.branding.enabled.
+  gaufre:
+    enabled: true
   # global.matrixDomain is the public-facing domain of the synapse server
   matrixDomain: ""
 

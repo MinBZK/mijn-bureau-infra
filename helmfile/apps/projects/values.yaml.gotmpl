@@ -2,6 +2,19 @@
 {{- $objectStoreHostname := index .Values.global.hostname "projects-objectstore" | default "projects-objectstore" }}
 {{- $sslPostfix := ternary "s" "" (.Values.global.tls.enabled | default true) }}
 {{- $baseUrl := printf "http%s://%s" $sslPostfix $hostname }}
+{{- $gaufreEnabled := and (dig "gaufre" "enabled" true .Values.global) (.Values.application.branding.enabled) }}
+{{- $brandingBase := printf "http%s://%s.%s" $sslPostfix (index .Values.global.hostname "branding") .Values.global.domain }}
+{{- $theme := .Values.application.projects.theme | default dict }}
+{{- /* Projects renders La Gaufre from theme.gaufre. THEME replaces the whole
+  theme object, so merge into whatever the environment already configured and
+  only add the switcher when it is enabled. */}}
+{{- if $gaufreEnabled }}
+{{- $theme = merge (dict "gaufre" (dict
+  "variant" "dinum"
+  "apiUrl" (printf "%s/gaufre/services.json" $brandingBase)
+  "widgetPath" (printf "%s/gaufre/lagaufre.js" $brandingBase)
+)) $theme }}
+{{- end }}
 
 secrets:
   external: {{ eq (dig "secrets" "backend" "derived" .Values) "external" }}
@@ -43,7 +56,7 @@ projects:
   adminEmail: {{ .Values.secret.projects.adminUser | quote }}
   adminPassword: {{ .Values.secret.projects.adminPassword | quote }}
   theme:
-    {{- .Values.application.projects.theme | default dict | toYaml | nindent 4 }}
+    {{- $theme | toYaml | nindent 4 }}
   # Header/login logo: the Sails app serves the client build from /app/public
   # and, with the white-label theme (THEME={}), falls back to
   # /oss/{light,dark}/logo.svg (+ logomark.svg on narrow screens). Override
