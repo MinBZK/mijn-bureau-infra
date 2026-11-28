@@ -23,6 +23,20 @@ buckets:
   - name: {{ .Values.objectstore.dictaphone.bucket | quote }}
     versioning: Enabled
 
+networkPolicy:
+  extraIngress:
+    {{- if and (.Values.application.meet.enabled | default false) (dig "application" "meet" "summary" "enabled" true .Values) }}
+    # Dictaphone delegates transcription to Meet's summary service, whose
+    # transcribe workers download the recording straight from this bucket.
+    - ports:
+        - port: {{ .Values.objectstore.dictaphone.port }}
+          protocol: TCP
+      from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.application.meet.namespace | default "mijnbureau-meet" | quote }}
+    {{- end }}
+
 ingress:
   enabled: true
   hostname: {{ printf "%s.%s" (index .Values.global.hostname "dictaphone-objectstore") .Values.global.domain }}

@@ -5,7 +5,7 @@ annotations:
   category: Security
   licenses: Apache-2.0
 apiVersion: v2
-appVersion: "6.5.1"
+appVersion: "6.6.0"
 dependencies:
   - name: common
     repository: "file://../../../common/charts/common"

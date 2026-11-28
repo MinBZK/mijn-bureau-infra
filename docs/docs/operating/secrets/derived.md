@@ -32,7 +32,7 @@ The master password is the single entropy source for every derived secret: if it
 - Store it in a password manager or secrets vault; never in shell history, tickets, or chat.
 - Never reuse it across deployments (demo / staging / production must have different master passwords).
 
-Which product uses which derived password, and how to recover it from the running cluster, is listed in [Administration](../administration.md).
+Which product uses which derived password, and how to recover it from the running cluster, is listed in [Administration](../administration.md). To provide the master password to Argo CD, see [GitOps: working with the master password](../gitops.md#working-with-the-master-password).
 
 Optional secret inputs consumed from the environment:
 
