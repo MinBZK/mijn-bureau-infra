@@ -59,10 +59,13 @@ spec:
             - /bin/sh
             - -ec
             - |
+              # Every call is bounded: `weed shell` blocks indefinitely when its gRPC port
+              # is unreachable, which would otherwise hang the whole release until helm's
+              # timeout instead of letting this loop retry.
               echo "Waiting for the object store to accept shell commands..."
               ready=""
               for _ in $(seq 1 60); do
-                if echo 's3.bucket.list' | /usr/bin/weed shell >/dev/null 2>&1; then
+                if echo 's3.bucket.list' | timeout 10 /usr/bin/weed shell >/dev/null 2>&1; then
                   ready="yes"
                   break
                 fi
@@ -74,15 +77,15 @@ spec:
               fi
               {{- range .Values.buckets }}
               BUCKET={{ required "buckets[].name is required" .name | quote }}
-              if echo 's3.bucket.list' | /usr/bin/weed shell | awk -v b="$BUCKET" '$1 == b { found = 1 } END { exit !found }'; then
+              if echo 's3.bucket.list' | timeout 10 /usr/bin/weed shell | awk -v b="$BUCKET" '$1 == b { found = 1 } END { exit !found }'; then
                 echo "Bucket $BUCKET already exists"
               else
                 echo "Creating bucket $BUCKET"
-                echo "s3.bucket.create -name $BUCKET" | /usr/bin/weed shell
+                echo "s3.bucket.create -name $BUCKET" | timeout 10 /usr/bin/weed shell
               fi
               {{- if kindIs "bool" .versioning }}
               {{- if .versioning }}
-              echo "s3.bucket.versioning -name $BUCKET -status Enabled" | /usr/bin/weed shell
+              echo "s3.bucket.versioning -name $BUCKET -status Enabled" | timeout 10 /usr/bin/weed shell
               {{- else }}
               echo "s3.bucket.versioning -name $BUCKET -status Suspended" | /usr/bin/weed shell
               {{- end }}

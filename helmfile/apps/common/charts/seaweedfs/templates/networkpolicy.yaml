@@ -53,11 +53,17 @@ spec:
     {{- toYaml . | nindent 4 }}
     {{- end }}
     {{- if .Values.setupJob.enabled }}
-    # Bucket setup hook: master and filer only.
+    # Bucket setup hook: master and filer only. `weed shell` drives them over
+    # gRPC, which listens on the HTTP port + 10000, so both port pairs are
+    # needed or the job blocks on its first command.
     - ports:
         - port: {{ .Values.server.ports.master }}
           protocol: TCP
+        - port: {{ add .Values.server.ports.master 10000 }}
+          protocol: TCP
         - port: {{ .Values.server.ports.filer }}
+          protocol: TCP
+        - port: {{ add .Values.server.ports.filer 10000 }}
           protocol: TCP
       from:
         - podSelector:
