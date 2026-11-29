@@ -64,16 +64,22 @@ backend:
   languageCode: {{ ternary "nl-nl" "en-us" (eq (.Values.global.defaultLocale | default "nl") "nl") | quote }}
   frontendTheme: "default"
   frontendSilentLoginEnabled: true
-  {{- if $gaufreEnabled }}
-  # La Gaufre app switcher. The backend exposes these through /config; the
-  # frontend only renders the widget when all three are set.
+  {{- if or $gaufreEnabled (dig "tuning" "calendars" "gunicornWorkers" 0 .Values) }}
   extraEnvVars:
+    {{- with dig "tuning" "calendars" "gunicornWorkers" 0 .Values }}
+    - name: GUNICORN_CMD_ARGS
+      value: {{ printf "--workers %d" (int .) | quote }}
+    {{- end }}
+    {{- if $gaufreEnabled }}
+    # La Gaufre app switcher. The backend exposes these through /config; the
+    # frontend only renders the widget when all three are set.
     - name: FRONTEND_LAGAUFRE_ENABLED
       value: "true"
     - name: FRONTEND_LAGAUFRE_WIDGET_PATH
       value: {{ printf "%s/gaufre/lagaufre.js" $brandingBase | quote }}
     - name: FRONTEND_LAGAUFRE_WIDGET_API_URL
       value: {{ printf "%s/gaufre/services.json" $brandingBase | quote }}
+    {{- end }}
   {{- end }}
   {{- if .Values.application.meet.enabled }}
   meetBaseUrl: {{ printf "https://%s.%s" .Values.global.hostname.meet .Values.global.domain | quote }}
@@ -97,6 +103,13 @@ worker:
   autoscaling:
     hpa: {{ dig "calendars" "worker" (dict) $autoscaling | toYaml | nindent 6 }}
   pdb: {{ dig "calendars" "worker" (dict) $pdb | toYaml | nindent 4 }}
+  # Dramatiq pool: one child process per slot (~80MiB each). The chart
+  # defaults to --concurrency 2; tuning.calendars.worker.concurrency overrides.
+  {{- with dig "calendars" "worker" "concurrency" 0 (.Values.tuning | default dict) }}
+  args:
+    - --concurrency
+    - {{ . | quote }}
+  {{- end }}
   {{- if .Values.cluster.runtimeClassName }}
   runtimeClassName: {{ .Values.cluster.runtimeClassName | quote }}
   {{- end }}

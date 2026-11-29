@@ -64,6 +64,11 @@ drive:
   # Empty ENTITLEMENTS_BACKEND_PARAMETERS falls back to local-backend defaults.
   # Per-user overrides are managed in the Django admin (storage_limit_override).
   extraEnvVars:
+    {{- with dig "tuning" "drive" "gunicornWorkers" 0 .Values }}
+    # GUNICORN_CMD_ARGS is parsed after -c and wins over the image's workers=3.
+    - name: GUNICORN_CMD_ARGS
+      value: {{ printf "--workers %d" (int .) | quote }}
+    {{- end }}
     - name: ENTITLEMENTS_BACKEND
       value: "core.entitlements.backends.local.LocalEntitlementsBackend"
     - name: ENTITLEMENTS_BACKEND_PARAMETERS
@@ -129,9 +134,12 @@ drive:
     autoscaling:
       hpa: {{ .Values.autoscaling.horizontal.drive.celery | toYaml | nindent 8 }}
     configuration:
+      # Celery --autoscale=max,min pool size; every prefork child is a loaded
+      # Python interpreter (~110MiB resident). Repo default max 9 / min 3
+      # (chart max 100 / min 10); override with tuning.drive.celery.concurrency.
       concurrency:
-        min: 3
-        max: 9
+        min: {{ dig "drive" "celery" "concurrency" "min" 3 (.Values.tuning | default dict) }}
+        max: {{ dig "drive" "celery" "concurrency" "max" 9 (.Values.tuning | default dict) }}
     pdb: {{ .Values.pdb.drive.celery | toYaml | nindent 6 }}
   celeryBeat:
     resources: {{ .Values.resource.drive.celeryBeat | toYaml | nindent 6 }}

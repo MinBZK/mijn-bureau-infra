@@ -97,6 +97,12 @@ conversations:
     autoscaling:
       hpa: {{ .Values.autoscaling.horizontal.conversations.celery | toYaml | nindent 8 }}
     pdb: {{ .Values.pdb.conversations.celery | toYaml | nindent 6 }}
+    # Celery worker pool; the chart appends --concurrency only when args is
+    # non-empty (it is by default). Chart default 2; override with
+    # tuning.conversations.celery.concurrency.
+    {{- with dig "conversations" "celery" "concurrency" 0 (.Values.tuning | default dict) }}
+    concurrency: {{ . }}
+    {{- end }}
     runtimeClassName: {{ .Values.cluster.runtimeClassName | quote }}
     {{- if or .Values.smtp.host (and .Values.application.clamav.enabled .Values.antivirus.icap.enabled) }}
     extraEnvVars:

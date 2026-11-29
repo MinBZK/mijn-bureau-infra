@@ -205,6 +205,14 @@ worker:
   autoscaling:
     hpa: {{ dig "messages" "worker" (dict) $autoscaling | toYaml | nindent 6 }}
   pdb: {{ dig "messages" "worker" (dict) $pdb | toYaml | nindent 4 }}
+  # Celery prefork: one child process per slot (~160MiB each). Chart default
+  # is 2; tuning.messages.celery.concurrency overrides it.
+  {{- with dig "messages" "celery" "concurrency" 0 (.Values.tuning | default dict) }}
+  args:
+    - worker.py
+    - --loglevel=INFO
+    - --concurrency={{ . }}
+  {{- end }}
   {{- if .Values.cluster.runtimeClassName }}
   runtimeClassName: {{ .Values.cluster.runtimeClassName | quote }}
   {{- end }}

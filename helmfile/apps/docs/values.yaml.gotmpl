@@ -31,6 +31,12 @@ backend:
     repository: {{ .Values.container.docs.backend.repository | quote }}
     tag: {{ .Values.container.docs.backend.tag | quote }}
   replicaCount: 1
+  {{- with dig "tuning" "docs" "webConcurrency" 0 .Values }}
+  # uvicorn forks WEB_CONCURRENCY processes; the image defaults to 4 (~200MiB each).
+  extraEnvVars:
+    - name: WEB_CONCURRENCY
+      value: {{ . | quote }}
+  {{- end }}
   resourcesPreset: {{ coalesce .Values.global.resourcesPresetPerApp.docs.backend .Values.global.resourcesPreset | quote }}
   resources: {{ .Values.resource.docs.backend | toYaml | nindent 4 }}
   podSecurityContext: {{ .Values.security.default.podSecurityContext | toYaml | nindent 4 }}
@@ -361,7 +367,11 @@ backend:
     SESSION_COOKIE_AGE: "43200"
     SPECTACULAR_SETTINGS_ENABLE_DJANGO_DEPLOY_CHECK: "false"
     STORAGES_STATICFILES_BACKEND: "django.contrib.staticfiles.storage.StaticFilesStorage"
-    THEME_CUSTOMIZATION_CACHE_TIMEOUT: "86400"
+    # Seconds the parsed theme customization JSON is cached in valkey. The
+    # default (86400) keeps serving the old header icon and no Gaufre widget
+    # for a day, across pod restarts. 600 makes a branding rollout visible
+    # within minutes without re-reading the file on every request.
+    THEME_CUSTOMIZATION_CACHE_TIMEOUT: "600"
     # THEME_CUSTOMIZATION_FILE_PATH intentionally unset: upstream default
     # (/app/impress/configuration/theme/default.json) matches the chart's
     # themeCustomization mount path. Setting it to "" disables customization.
@@ -423,9 +433,12 @@ backend:
                   app.kubernetes.io/name: seaweedfs
           {{- end }}
     configuration:
+      # Celery --autoscale=max,min pool size; every prefork child is a loaded
+      # Python interpreter (~200MiB resident). Repo default max 9 / min 3
+      # (chart max 100 / min 10); override with tuning.docs.celery.concurrency.
       concurrency:
-        min: 3
-        max: 9
+        min: {{ dig "docs" "celery" "concurrency" "min" 3 (.Values.tuning | default dict) }}
+        max: {{ dig "docs" "celery" "concurrency" "max" 9 (.Values.tuning | default dict) }}
 
   # Theme customization: replaces the header icon (top-left logo) with the
   # MijnBureau header image served by the branding release. The rest of the

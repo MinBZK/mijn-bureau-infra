@@ -49,6 +49,10 @@ backend:
       value: {{ $baseUrl | quote }}
     - name: MOBILE_APP_ANDROID_DOWNLOAD_LINK
       value: {{ $baseUrl | quote }}
+    {{- with dig "tuning" "dictaphone" "gunicornWorkers" 0 .Values }}
+    - name: GUNICORN_CMD_ARGS
+      value: {{ printf "--workers %d" (int .) | quote }}
+    {{- end }}
   replicaCount: 1
   resourcesPreset: {{ coalesce .Values.global.resourcesPresetPerApp.dictaphone.backend .Values.global.resourcesPreset | quote }}
   resources: {{ .Values.resource.dictaphone.backend | default dict | toYaml | nindent 4 }}
@@ -108,6 +112,13 @@ celery:
   autoscaling:
     hpa: {{ .Values.autoscaling.horizontal.dictaphone.celery | toYaml | nindent 6 }}
   pdb: {{ .Values.pdb.dictaphone.celery | toYaml | nindent 4 }}
+  # Appended to the chart's celery command, which already selects the queue.
+  # One prefork child per slot (~115MiB each); the image default is one child
+  # per node CPU. tuning.dictaphone.celery.concurrency overrides it.
+  {{- with dig "dictaphone" "celery" "concurrency" 0 (.Values.tuning | default dict) }}
+  args:
+    - "--concurrency={{ . }}"
+  {{- end }}
 
 audioExtractor:
   image:

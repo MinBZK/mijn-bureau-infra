@@ -111,6 +111,9 @@ allowAutomaticVersionChecking: false
 ## @param replicaCount Number of collabora replicas to deploy
 ##
 replicaCount: 1
+## @param numPrespawnChildren Idle LibreOffice kit processes kept ready for new
+## editors. Each one costs ~326MiB resident, so keep it low on small nodes.
+numPrespawnChildren: 4
 ## @param containerPorts.http collabora HTTP container port
 ##
 containerPorts:
