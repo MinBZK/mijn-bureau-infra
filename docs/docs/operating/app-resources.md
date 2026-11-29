@@ -126,3 +126,53 @@ resource:
         cpu: "1"
         memory: "1Gi"
 ```
+
+## Process-count tuning
+
+Presets size one container. Most LaSuite backends also fork worker processes,
+and every child loads the whole application again: a `micro` limit of 256 MiB
+with 4 prefork children will be OOM-killed even though the app "fits" on paper.
+The process counts are tuned separately in
+`helmfile/environments/default/tuning.yaml.gotmpl`. `0`, or omitting a key,
+means "keep the image or chart default" and renders no override at all.
+
+```yaml
+# helmfile/environments/<env>/*.yaml.gotmpl
+tuning:
+  docs:
+    webConcurrency: 2 # uvicorn children, image default 4
+    celery:
+      concurrency:
+        min: 1
+        max: 2
+  dictaphone:
+    celery:
+      concurrency: 1
+```
+
+| App           | Key                                         | Maps to                    | Default        | Cost per child |
+| ------------- | ------------------------------------------- | -------------------------- | -------------- | -------------- |
+| Docs          | `tuning.docs.webConcurrency`                | `WEB_CONCURRENCY`          | 4              | ~200 MiB       |
+| Docs          | `tuning.docs.celery.concurrency.{min,max}`  | `--autoscale=max,min`      | 100 / 10       | ~200 MiB       |
+| Drive         | `tuning.drive.gunicornWorkers`              | `GUNICORN_CMD_ARGS`        | 3              | ~117 MiB       |
+| Drive         | `tuning.drive.celery.concurrency.{min,max}` | `--autoscale=max,min`      | 100 / 10       | ~110 MiB       |
+| Meet          | `tuning.meet.gunicornWorkers`               | `GUNICORN_CMD_ARGS`        | 3              | ~110 MiB       |
+| Dictaphone    | `tuning.dictaphone.gunicornWorkers`         | `GUNICORN_CMD_ARGS`        | 3              | ~113 MiB       |
+| Dictaphone    | `tuning.dictaphone.celery.concurrency`      | `--concurrency`            | node CPU count | ~115 MiB       |
+| Calendars     | `tuning.calendars.gunicornWorkers`          | `GUNICORN_CMD_ARGS`        | 3              | ~80 MiB        |
+| Calendars     | `tuning.calendars.worker.concurrency`       | `--concurrency` (Dramatiq) | 2              | ~80 MiB        |
+| Messages      | `tuning.messages.celery.concurrency`        | `--concurrency`            | 2              | ~160 MiB       |
+| Conversations | `tuning.conversations.celery.concurrency`   | `--concurrency`            | 2              | ~160 MiB       |
+| Collabora     | `tuning.collabora.prespawnChildren`         | `num_prespawn_children`    | 4              | ~326 MiB       |
+
+Notes:
+
+- This repository already caps the docs and drive Celery pools at `max 9 / min 3`
+  (the charts default to `100 / 10`). `min` is the number of children kept alive
+  when idle; cap `max` first, it is what bursts to on load.
+- Meet's `celery_backend`, `celery_summarize` and `celery_transcribe` workers run
+  `--pool=solo`, so there is no pool to tune. One process each is the ceiling.
+- The Calendars worker is Dramatiq, not Celery, but it accepts the same
+  `--concurrency` flag.
+- Changing a worker count restarts that deployment; `--concurrency` and
+  `--autoscale` are read at start-up only.

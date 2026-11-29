@@ -14,6 +14,10 @@
 
 clusterDomain: {{ .Values.cluster.networking.domain | default "cluster.local" | quote }}
 
+{{- with dig "tuning" "collabora" "prespawnChildren" 0 .Values }}
+numPrespawnChildren: {{ . }}
+{{- end }}
+
 secrets:
   external: {{ eq (dig "secrets" "backend" "derived" .Values) "external" }}
 global:

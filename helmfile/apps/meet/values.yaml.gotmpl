@@ -243,6 +243,12 @@ meet_backend:
 
   superuserEmail: {{  .Values.secret.meet.adminUser | quote }}
   superuserPassword: {{  .Values.secret.meet.adminPassword | quote }}
+  {{- with dig "tuning" "meet" "gunicornWorkers" 0 .Values }}
+  # Gunicorn forks one worker per slot (~110MiB each); image default is 3.
+  extraEnvVars:
+    - name: GUNICORN_CMD_ARGS
+      value: {{ printf "--workers %d" (int .) | quote }}
+  {{- end }}
 
 ingress:
   ## @param ingress.enabled Enable ingress record generation for meet

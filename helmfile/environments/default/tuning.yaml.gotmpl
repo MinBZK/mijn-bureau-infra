@@ -1,0 +1,69 @@
+## Process-count tuning.
+##
+## Every gunicorn/uvicorn prefork child, every idle Collabora kit and every
+## Celery/Dramatiq pool slot is a full process with the application loaded, so
+## these counts cost memory, not just concurrency. Upstream images and charts
+## assume a real cluster (or one child per node CPU); on a memory-tight node
+## they are the difference between fitting and getting OOM-killed.
+##
+## 0 (or omitting the key) means "do not override": the image or chart default
+## stays in place and the values template renders nothing for that knob.
+##
+## The knobs are read in helmfile/apps/*/values.yaml.gotmpl. Per-app memory
+## estimates and an override example are in docs/docs/operating/app-resources.md.
+tuning:
+  docs:
+    # uvicorn forks WEB_CONCURRENCY children; image default 4 (~200MiB each).
+    webConcurrency: 0
+    # Celery --autoscale=max,min ceiling/floor; this repo pins max 9 / min 3
+    # (chart default max 100 / min 10). Each pool slot is a loaded interpreter.
+    celery:
+      concurrency:
+        min: 3
+        max: 9
+
+  drive:
+    # GUNICORN_CMD_ARGS workers; image default 3 (~117MiB each).
+    gunicornWorkers: 0
+    # Celery --autoscale=max,min; same shape as docs.
+    celery:
+      concurrency:
+        min: 3
+        max: 9
+
+  meet:
+    # GUNICORN_CMD_ARGS workers for the backend; image default 3 (~110MiB each).
+    # Meet's celery_backend/summarize/transcribe workers run --pool=solo, so
+    # they have no pool to tune.
+    gunicornWorkers: 0
+
+  dictaphone:
+    # GUNICORN_CMD_ARGS workers; image default 3 (~113MiB each).
+    gunicornWorkers: 0
+    # Celery --concurrency appended to the chart command; unset means one child
+    # per node CPU (~115MiB each).
+    celery:
+      concurrency: 0
+
+  calendars:
+    # GUNICORN_CMD_ARGS workers; image default 3 (~80MiB each).
+    gunicornWorkers: 0
+    # The Calendars background worker is Dramatiq (python worker.py), not
+    # Celery, but it exposes the same --concurrency flag. Chart default is 2.
+    worker:
+      concurrency: 0
+
+  messages:
+    # Celery --concurrency; chart default is 2 (~160MiB per pool slot).
+    celery:
+      concurrency: 0
+
+  conversations:
+    # Celery --concurrency; chart default is 2.
+    celery:
+      concurrency: 0
+
+  collabora:
+    # Idle LibreOffice kit processes kept ready; upstream default is 4
+    # (~326MiB resident each).
+    prespawnChildren: 0
