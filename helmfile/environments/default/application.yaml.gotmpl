@@ -8,7 +8,7 @@ application:
 
   # this creates a self hosted AI LLM system using Ollama. It can handle small loads.
   ollama:
-    enabled: true
+    enabled: false
     namespace: ~
     model: "llama3.2:1b"
     gpu:
@@ -47,7 +47,7 @@ application:
     # admin UI for users, rooms, media and federation. Static SPA with no
     # backend; the browser talks to Synapse's admin API directly.
     ketesa:
-      enabled: false
+      enabled: true
       # Optional IP allowlist (CIDR ranges) for the Ketesa admin panel; renders
       # an Envoy Gateway SecurityPolicy when routingMode is gateway-api. Leave
       # empty to keep the panel publicly reachable (not recommended when
@@ -168,7 +168,7 @@ application:
         secretKey: {{ print ( derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "docs" "djangoSecretKey" | sha1sum ) ( derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "docs" "djangoSecretKey2" | sha1sum ) | trunc 63 | quote }}
     frontend:
       # When the GPLv3 is acceptable, this can be set to true. See https://github.com/suitenumerique/docs/blob/main/docs/env.md#impress-frontend-image
-      publishAsMit: false
+      publishAsMit: true
     yProvider:
       key: {{ derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "docs" "yProviderKey" | sha1sum | quote }}
 
@@ -221,7 +221,7 @@ application:
   # widgets) and is passed to the Projects THEME env var. Empty keeps nothing
   # of the built-in LaSuite default theme.
   projects:
-    enabled: true
+    enabled: false
     namespace: ~
     secretKey: {{ derivePassword 1 "long" (requiredEnv "MIJNBUREAU_MASTER_PASSWORD") "projects" "secretkey" | sha1sum | quote }}
     theme: ~
