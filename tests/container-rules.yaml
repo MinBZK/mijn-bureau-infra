@@ -107,10 +107,6 @@ container:
     registry: ""
     imagePullSecret: ""
 
-  osShell:
-    registry: ""
-    imagePullSecret: ""
-
   livekit_server:
     registry: ""
     imagePullSecret: ""

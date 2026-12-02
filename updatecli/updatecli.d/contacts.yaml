@@ -1,0 +1,102 @@
+name: "Update contacts container tags"
+
+scms:
+  default:
+    kind: "github"
+    spec:
+      user: "{{ .github.user }}"
+      email: "{{ .github.email }}"
+      owner: "{{ .github.owner }}"
+      repository: "{{ .github.repository }}"
+      username: "{{ .github.username }}"
+      branch: "{{ .github.branch }}"
+      commitmessage:
+        title: Bump contacts version to {{ source "contacts_backend_latest_version" }}
+        hidecredit: true
+        squash: true
+        type: "⬆️(deps)"
+
+sources:
+  # Upstream only publishes the mutable `main` tag today. The pipeline stays
+  # skipped until they publish semver tags on a `v*` GitHub tag, at which point
+  # it starts tracking them automatically.
+  contacts_backend_latest_version:
+    name: "Get latest contacts-backend tag"
+    kind: dockerimage
+    spec:
+      image: "ghcr.io/suitenumerique/contacts-backend"
+      architecture: amd64
+      tagfilter: "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+      versionfilter:
+        kind: semver
+        pattern: ">0.0.0"
+
+  contacts_frontend_latest_version:
+    name: "Get latest contacts-frontend tag"
+    kind: dockerimage
+    spec:
+      image: "ghcr.io/suitenumerique/contacts-frontend"
+      architecture: amd64
+      tagfilter: "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+      versionfilter:
+        kind: semver
+        pattern: ">0.0.0"
+
+targets:
+  update_contacts_backend_tag:
+    name: "Update contacts backend tag"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/environments/default/container.yaml.gotmpl"
+      key: "$.container.contacts_backend.tag"
+    sourceid: contacts_backend_latest_version
+    scmid: default
+
+  update_contacts_frontend_tag:
+    name: "Update contacts frontend tag"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/environments/default/container.yaml.gotmpl"
+      key: "$.container.contacts_frontend.tag"
+    sourceid: contacts_frontend_latest_version
+    scmid: default
+
+  update_values_contacts_backend_tag:
+    name: "Update values contacts backend tag"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/apps/contacts/charts/contacts/values.yaml"
+      key: "$.image.tag"
+    sourceid: contacts_backend_latest_version
+    scmid: default
+
+  update_values_contacts_frontend_tag:
+    name: "Update values contacts frontend tag"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/apps/contacts/charts/contacts/values.yaml"
+      key: "$.frontend.image.tag"
+    sourceid: contacts_frontend_latest_version
+    scmid: default
+
+  update_chart_appVersion:
+    name: "Update contacts chart appVersion"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/apps/contacts/charts/contacts/Chart.yaml"
+      key: "$.appVersion"
+    transformers:
+      - trimprefix: "v"
+    sourceid: contacts_backend_latest_version
+    scmid: default
+
+actions:
+  default:
+    scmid: default
+    kind: github/pullrequest
+    title: ⬆️(deps) Bump contacts version to {{ source "contacts_backend_latest_version" }}

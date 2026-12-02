@@ -466,25 +466,11 @@ defaultInitContainers:
   ## Changes the owner and group of the persistent volume mount(s) point(s) to runAsUser:fsGroup values
   ##   based on the *podSecurityContext/*containerSecurityContext parameters
   ##
+  ## Disabled: the podSecurityContext already sets fsGroup (with fsGroupChangePolicy:
+  ## Always), so the kubelet fixes volume ownership. The Bitnami os-shell image that
+  ## this init container needs is frozen under bitnamilegacy and no longer maintained.
   volumePermissions:
-
-    enabled: true
-
-    image:
-      registry: {{ coalesce .Values.container.osShell.registry .Values.container.default.registry | quote }}
-      repository: {{ .Values.container.osShell.repository }}
-      pullPolicy: Always
-      tag: {{ .Values.container.osShell.tag }}
-      {{- with (coalesce .Values.container.osShell.imagePullSecret .Values.container.default.imagePullSecret) }}
-      pullSecrets:
-        - {{ . | quote }}
-      {{- end }}
-
-    containerSecurityContext: {{ .Values.security.default.containerSecurityContext | toYaml | nindent 6 }}
-
-    resourcesPreset: {{ coalesce .Values.global.resourcesPresetPerApp.synapse .Values.global.resourcesPreset | quote }}
-
-    resources: {}
+    enabled: false
 
 
 job:

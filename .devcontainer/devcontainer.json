@@ -1,6 +1,6 @@
 {
   "name": "MijnBureau ubuntu",
-  "image": "mcr.microsoft.com/devcontainers/base:jammy",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "postCreateCommand": "bash .devcontainer/postCreateCommand.sh",
   "postStartCommand": "bash -c 'source ~/.bashrc && .devcontainer/postStartCommand.sh'",
   "features": {

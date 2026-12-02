@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "allowedCrossNamespaceEgress": {},
+    "allowedCrossNamespaceIngress": {},
+    "commonAnnotations": {},
+    "commonLabels": {},
+    "dns": {
+      "properties": {
+        "external": {
+          "properties": {
+            "port": {}
+          }
+        },
+        "internal": {
+          "properties": {
+            "namespace": {},
+            "port": {}
+          }
+        }
+      }
+    },
+    "egress": {
+      "properties": {
+        "enabled": {}
+      }
+    },
+    "namespaces": {}
+  }
+}

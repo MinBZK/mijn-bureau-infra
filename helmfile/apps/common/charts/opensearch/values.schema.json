@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "affinity": {},
+    "apiVersions": {},
+    "args": {},
+    "clusterDomain": {},
+    "command": {},
+    "commonAnnotations": {},
+    "commonLabels": {},
+    "containerPorts": {
+      "properties": {
+        "http": {},
+        "metrics": {}
+      }
+    },
+    "containerSecurityContext": {
+      "properties": {
+        "allowPrivilegeEscalation": {},
+        "capabilities": {
+          "properties": {
+            "drop": {
+              "items": {}
+            }
+          }
+        },
+        "enabled": {},
+        "privileged": {},
+        "readOnlyRootFilesystem": {},
+        "runAsGroup": {},
+        "runAsNonRoot": {},
+        "runAsUser": {},
+        "seLinuxOptions": {},
+        "seccompProfile": {
+          "properties": {}
+        }
+      }
+    },
+    "customLivenessProbe": {},
+    "customReadinessProbe": {},
+    "customStartupProbe": {},
+    "deploymentAnnotations": {},
+    "diagnosticMode": {
+      "properties": {
+        "args": {
+          "items": {}
+        },
+        "command": {
+          "items": {}
+        },
+        "enabled": {}
+      }
+    },
+    "extraDeploy": {},
+    "extraEnvVars": {
+      "items": {
+        "properties": {
+          "name": {},
+          "value": {}
+        }
+      }
+    },
+    "extraEnvVarsCM": {},
+    "extraEnvVarsSecret": {},
+    "extraVolumeMounts": {},
+    "extraVolumes": {},
+    "fullnameOverride": {},
+    "global": {
+      "properties": {
+        "defaultStorageClass": {},
+        "imagePullSecrets": {},
+        "imageRegistry": {},
+        "security": {
+          "properties": {
+            "allowInsecureImages": {}
+          }
+        }
+      }
+    },
+    "image": {
+      "properties": {
+        "digest": {},
+        "pullPolicy": {},
+        "pullSecrets": {},
+        "registry": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "javaOpts": {},
+    "kubeVersion": {},
+    "lifecycleHooks": {},
+    "livenessProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "nameOverride": {},
+    "namespaceOverride": {},
+    "networkPolicy": {
+      "properties": {
+        "allowExternal": {},
+        "allowExternalEgress": {},
+        "enabled": {},
+        "extraEgress": {},
+        "extraIngress": {}
+      }
+    },
+    "nodeAffinityPreset": {
+      "properties": {
+        "key": {},
+        "values": {}
+      }
+    },
+    "nodeSelector": {},
+    "pdb": {
+      "properties": {
+        "create": {},
+        "maxUnavailable": {},
+        "minAvailable": {}
+      }
+    },
+    "persistence": {
+      "properties": {
+        "accessModes": {
+          "items": {}
+        },
+        "annotations": {},
+        "enabled": {},
+        "existingClaim": {},
+        "mountPath": {},
+        "size": {},
+        "storageClass": {}
+      }
+    },
+    "podAffinityPreset": {},
+    "podAnnotations": {},
+    "podAntiAffinityPreset": {},
+    "podLabels": {},
+    "podSecurityContext": {
+      "properties": {
+        "enabled": {},
+        "fsGroup": {},
+        "fsGroupChangePolicy": {},
+        "supplementalGroups": {},
+        "sysctls": {}
+      }
+    },
+    "priorityClassName": {},
+    "readinessProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "replicaCount": {},
+    "resources": {},
+    "resourcesPreset": {},
+    "runtimeClassName": {},
+    "service": {
+      "properties": {
+        "annotations": {},
+        "ports": {
+          "properties": {
+            "http": {}
+          }
+        }
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "annotations": {},
+        "automountServiceAccountToken": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "startupProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "terminationGracePeriodSeconds": {},
+    "tolerations": {},
+    "topologySpreadConstraints": {}
+  }
+}

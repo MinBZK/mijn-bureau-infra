@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "cluster": {
+      "properties": {
+        "networking": {
+          "properties": {
+            "dns": {
+              "properties": {
+                "external": {
+                  "properties": {
+                    "port": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "properties": {
+        "pullPolicy": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "replicaCount": {},
+    "resources": {
+      "properties": {
+        "limits": {
+          "properties": {
+            "cpu": {},
+            "memory": {}
+          }
+        },
+        "requests": {
+          "properties": {
+            "cpu": {},
+            "memory": {}
+          }
+        }
+      }
+    },
+    "service": {
+      "properties": {
+        "port": {}
+      }
+    },
+    "upstream": {
+      "properties": {
+        "model": {},
+        "url": {}
+      }
+    }
+  }
+}
