@@ -114,34 +114,10 @@ deny contains msg if {
   msg := sprintf("initContainer '%s' is running in privileged mode", [container.name])
 }
 
-# Require resource limits and requests for all containers
-deny contains msg if {
-  input.kind in {"Deployment", "StatefulSet", "DaemonSet", "Job", "Pod"}
-  some c in input.spec.template.spec.containers
-  not c.resources.limits
-  msg := sprintf("Container '%s' must have resource limits", [c.name])
-}
-
-deny contains msg if {
-  input.kind in {"Deployment", "StatefulSet", "DaemonSet", "Job", "Pod"}
-  some c in input.spec.template.spec.initContainers
-  not c.resources.limits
-  msg := sprintf("initContainer '%s' must have resource limits", [c.name])
-}
-
-deny contains msg if {
-  input.kind in {"Deployment", "StatefulSet", "DaemonSet", "Job", "Pod"}
-  some c in input.spec.template.spec.containers
-  not c.resources.requests
-  msg := sprintf("Container '%s' must have resource requests", [c.name])
-}
-
-deny contains msg if {
-  input.kind in {"Deployment", "StatefulSet", "DaemonSet", "Job", "Pod"}
-  some c in input.spec.template.spec.initContainers
-  not c.resources.requests
-  msg := sprintf("initContainer '%s' must have resource requests", [c.name])
-}
+# Resource requests and limits are validated by policy/resources.rego, which
+# requires requests.cpu, requests.memory and limits.memory. The coarse
+# "any key under limits/requests" checks that lived here accepted e.g. only a
+# CPU limit and were replaced by that stricter rule.
 
 # Disallow use of default service account
 deny contains msg if {

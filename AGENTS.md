@@ -63,6 +63,7 @@ Use these scripts from repository root:
 ./scripts/format.sh                 # Format files with Prettier
 ./scripts/lint.sh                   # Run gitlint and helmfile lint
 ./scripts/policy.sh                 # Render + run conftest policies
+./scripts/policy-tests.sh           # Fixture-based unit tests for policy/*.rego
 ./scripts/test.sh                   # Run full test matrix from tests/*.yaml
 ```
 
@@ -125,6 +126,7 @@ If you run tasks from VS Code, use:
 pre-commit run --all-files        # pre-commit hooks: gitleaks, YAML/JSON checks, script file modes
 ./scripts/test.sh                 # full Conftest policy matrix against tests/*.yaml
 ./scripts/policy.sh               # policy/ Rego rules against the rendered default environment
+./scripts/policy-tests.sh         # pass/fail fixtures for every rule in policy/
 ```
 
 Notes:
@@ -132,6 +134,7 @@ Notes:
 - `./scripts/test.sh` sets `MIJNBUREAU_MASTER_PASSWORD=test` internally. Rendering outside test.sh requires `MIJNBUREAU_MASTER_PASSWORD` to be set explicitly (there is no default).
 - `pre-commit run --all-files` requires `pre-commit` and the hook environments (installed on first run). `./scripts/format.sh` must run before it so Prettier and the pre-commit fixers do not fight over the same files.
 - `./scripts/policy.sh` accepts `-e` to select the environment. For secrets decryption use `./scripts/test.sh -s "$SOPS_AGE_KEY"`.
+- `./scripts/policy-tests.sh` runs every rule in `policy/` against the `pass.yaml`/`fail.yaml` fixtures in `tests/policy-fixtures/<rule>/`. Add a fixture pair when you add a rule; a rule without fixtures is not covered.
 - If you change anything under `helmfile/`, also render every environment before reporting done:
   `MIJNBUREAU_MASTER_PASSWORD=test helmfile -e demo template`, `-e production template`, and `helmfile template` (default env). CI validates these via kubeconform and Conftest on the rendered manifests.
 - If you change a chart's `values.yaml`, run `./scripts/generate_schemas.sh` and commit the regenerated `values.schema.json` files.

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probes-pass
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: probes-pass
+  template:
+    metadata:
+      labels:
+        app: probes-pass
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/nginx:1.27.0
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probes-pass-opt-out
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: probes-pass-opt-out
+  template:
+    metadata:
+      labels:
+        app: probes-pass-opt-out
+      annotations:
+        policies.mijnbureau.nl/skip-probe-check: "true"
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/nginx:1.27.0

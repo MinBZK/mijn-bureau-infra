@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hardening-fail
+  namespace: default
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: hardening-fail
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: app
+              image: docker.io/library/nginx:1.27.0
+              securityContext:
+                runAsGroup: 0

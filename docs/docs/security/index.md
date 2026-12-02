@@ -19,6 +19,7 @@ In this section, we outline the specific responsibilities of each party and desc
 | Separating tenants                        | [Multi-tenancy](./multi-tenancy.md)                                     |
 | Upstream projects and their posture       | [Upstream products](./upstreamproducts.md)                              |
 | Image digests, SBOMs, signatures and CVEs | [Supply chain](./supply-chain.md)                                       |
+| Manifest policies enforced in CI          | [Manifest policies](./policies.md)                                      |
 | DKIM, SPF, DMARC and mail reputation      | [Secure email setup](./email.md)                                        |
 
 Operational security tasks - admin access, secrets, backups - live in
