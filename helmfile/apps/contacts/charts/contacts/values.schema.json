@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "appSecrets": {},
+    "backend": {
+      "properties": {
+        "affinity": {},
+        "args": {},
+        "command": {},
+        "createsuperuser": {
+          "properties": {
+            "command": {
+              "items": {}
+            },
+            "enabled": {},
+            "restartPolicy": {}
+          }
+        },
+        "dpAnnotations": {},
+        "envVars": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "migrate": {
+          "properties": {
+            "command": {
+              "items": {}
+            },
+            "restartPolicy": {}
+          }
+        },
+        "migrateJobAnnotations": {},
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "enabled": {}
+          }
+        },
+        "persistence": {},
+        "podAnnotations": {},
+        "podSecurityContext": {},
+        "probes": {
+          "properties": {
+            "liveness": {
+              "properties": {
+                "initialDelaySeconds": {},
+                "path": {}
+              }
+            },
+            "readiness": {
+              "properties": {
+                "initialDelaySeconds": {},
+                "path": {}
+              }
+            }
+          }
+        },
+        "replicas": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "securityContext": {},
+        "service": {
+          "properties": {
+            "annotations": {},
+            "port": {},
+            "targetPort": {}
+          }
+        },
+        "shareProcessNamespace": {},
+        "sidecars": {},
+        "tolerations": {}
+      }
+    },
+    "frontend": {
+      "properties": {
+        "adminIpAllowlist": {},
+        "affinity": {},
+        "args": {},
+        "command": {},
+        "dpAnnotations": {},
+        "envVars": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "image": {
+          "properties": {
+            "pullPolicy": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
+          }
+        },
+        "logoOverride": {
+          "properties": {
+            "enabled": {}
+          }
+        },
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "enabled": {}
+          }
+        },
+        "persistence": {},
+        "podAnnotations": {},
+        "podSecurityContext": {},
+        "probes": {
+          "properties": {
+            "liveness": {
+              "properties": {
+                "initialDelaySeconds": {},
+                "path": {}
+              }
+            },
+            "readiness": {
+              "properties": {
+                "initialDelaySeconds": {},
+                "path": {}
+              }
+            }
+          }
+        },
+        "replicas": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "securityContext": {},
+        "service": {
+          "properties": {
+            "annotations": {},
+            "port": {},
+            "targetPort": {}
+          }
+        },
+        "shareProcessNamespace": {},
+        "sidecars": {},
+        "tolerations": {}
+      }
+    },
+    "fullnameOverride": {},
+    "image": {
+      "properties": {
+        "pullPolicy": {},
+        "registry": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "imagePullSecrets": {},
+    "ingress": {
+      "properties": {
+        "className": {},
+        "customBackends": {},
+        "enabled": {},
+        "host": {},
+        "hosts": {},
+        "path": {},
+        "tls": {
+          "properties": {
+            "additional": {},
+            "enabled": {}
+          }
+        }
+      }
+    },
+    "ingressAdmin": {
+      "properties": {
+        "className": {},
+        "enabled": {},
+        "host": {},
+        "hosts": {},
+        "path": {},
+        "tls": {
+          "properties": {
+            "additional": {},
+            "enabled": {}
+          }
+        }
+      }
+    },
+    "mountFiles": {},
+    "nameOverride": {},
+    "networkPolicy": {
+      "properties": {
+        "allowExternal": {},
+        "allowExternalEgress": {},
+        "enabled": {},
+        "extraIngress": {},
+        "ingressNSMatchLabels": {}
+      }
+    },
+    "runtimeClassName": {},
+    "secrets": {
+      "properties": {
+        "external": {}
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "automountServiceAccountToken": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "worker": {
+      "properties": {
+        "affinity": {},
+        "args": {},
+        "command": {
+          "items": {}
+        },
+        "dpAnnotations": {},
+        "envVars": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "nodeSelector": {},
+        "persistence": {},
+        "podAnnotations": {},
+        "podSecurityContext": {},
+        "probes": {
+          "properties": {
+            "liveness": {
+              "properties": {
+                "exec": {
+                  "properties": {
+                    "command": {
+                      "items": {}
+                    }
+                  }
+                },
+                "initialDelaySeconds": {}
+              }
+            }
+          }
+        },
+        "replicas": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "securityContext": {},
+        "service": {
+          "properties": {
+            "annotations": {},
+            "port": {},
+            "targetPort": {}
+          }
+        },
+        "shareProcessNamespace": {},
+        "sidecars": {},
+        "tolerations": {}
+      }
+    }
+  }
+}

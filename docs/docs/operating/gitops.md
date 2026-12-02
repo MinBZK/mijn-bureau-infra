@@ -311,7 +311,7 @@ the Argo CD repo server, which may be a different cluster than the deployment
 target:
 
 ```yaml
-apiVersion: external-secrets.io/v1beta1
+apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
   name: mijnbureau-master-key

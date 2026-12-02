@@ -26,6 +26,12 @@ Copy the template to the following directory:
 
 External charts are not added as chart repositories. If you need an external chart, vendor the necessary templates into the in-repo template so it can be reviewed, policy-tested and upgraded here. The template lineage is the Bitnami chart structure (see ADR-MB-008 and ADR-MB-011), which says nothing about which upstream project the chart wraps.
 
+Every chart ships a generated `values.schema.json` so editors can complete values and Helm can validate them. After changing a chart's `values.yaml`, regenerate all schemas:
+
+```bash
+./scripts/generate_schemas.sh
+```
+
 ---
 
 ## Flexibility and Consistency

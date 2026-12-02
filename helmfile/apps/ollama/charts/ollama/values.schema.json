@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "affinity": {},
+    "autoscaling": {
+      "properties": {
+        "enabled": {},
+        "maxReplicas": {},
+        "minReplicas": {},
+        "targetCPUUtilizationPercentage": {}
+      }
+    },
+    "customLivenessProbe": {},
+    "customReadinessProbe": {},
+    "customStartupProbe": {},
+    "deployment": {
+      "properties": {
+        "labels": {}
+      }
+    },
+    "extraArgs": {},
+    "extraEnv": {},
+    "extraEnvFrom": {},
+    "extraObjects": {},
+    "fullnameOverride": {},
+    "hostIPC": {},
+    "hostNetwork": {},
+    "hostPID": {},
+    "image": {
+      "properties": {
+        "pullPolicy": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "imagePullSecrets": {},
+    "ingress": {
+      "properties": {
+        "annotations": {},
+        "className": {},
+        "enabled": {},
+        "hosts": {
+          "items": {
+            "properties": {
+              "host": {},
+              "paths": {
+                "items": {
+                  "properties": {
+                    "path": {},
+                    "pathType": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tls": {}
+      }
+    },
+    "initContainers": {},
+    "knative": {
+      "properties": {
+        "annotations": {},
+        "containerConcurrency": {},
+        "enabled": {},
+        "idleTimeoutSeconds": {},
+        "responseStartTimeoutSeconds": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "lifecycle": {},
+    "livenessProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "path": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "nameOverride": {},
+    "namespaceOverride": {},
+    "networkPolicy": {
+      "properties": {
+        "addExternalClientAccess": {},
+        "allowExternal": {},
+        "allowExternalEgress": {},
+        "annotations": {},
+        "enabled": {},
+        "extraEgress": {},
+        "extraIngress": {},
+        "ingressNSMatchLabels": {},
+        "ingressNSPodMatchLabels": {},
+        "ingressPodMatchLabels": {}
+      }
+    },
+    "nodeSelector": {},
+    "ollama": {
+      "properties": {
+        "gpu": {
+          "properties": {
+            "enabled": {},
+            "mig": {
+              "properties": {
+                "devices": {},
+                "enabled": {}
+              }
+            },
+            "number": {},
+            "nvidiaResource": {}
+          }
+        },
+        "insecure": {},
+        "models": {
+          "properties": {
+            "create": {},
+            "pull": {},
+            "run": {}
+          }
+        },
+        "mountPath": {},
+        "port": {}
+      }
+    },
+    "persistentVolume": {
+      "properties": {
+        "accessModes": {
+          "items": {}
+        },
+        "annotations": {},
+        "enabled": {},
+        "existingClaim": {},
+        "size": {},
+        "storageClass": {},
+        "subPath": {},
+        "volumeMode": {},
+        "volumeName": {}
+      }
+    },
+    "podAnnotations": {},
+    "podLabels": {},
+    "podSecurityContext": {
+      "properties": {
+        "enabled": {},
+        "runAsNonRoot": {}
+      }
+    },
+    "readinessProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "path": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "replicaCount": {},
+    "resources": {
+      "properties": {
+        "limits": {},
+        "requests": {}
+      }
+    },
+    "resourcesPreset": {},
+    "runtimeClassName": {},
+    "securityContext": {
+      "properties": {
+        "enabled": {}
+      }
+    },
+    "service": {
+      "properties": {
+        "annotations": {},
+        "labels": {},
+        "loadBalancerIP": {},
+        "nodePort": {},
+        "port": {}
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "annotations": {},
+        "automount": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "tests": {
+      "properties": {
+        "enabled": {},
+        "labels": {}
+      }
+    },
+    "tolerations": {},
+    "topologySpreadConstraints": {},
+    "updateStrategy": {
+      "properties": {}
+    },
+    "volumeMounts": {},
+    "volumes": {}
+  }
+}

@@ -33,8 +33,10 @@ Linting is enforced using GitLint and Helmfile. To lint your changes, run:
 We use pre-commit hooks to enforce general rules before committing. To run pre-commit checks on the repository, execute:
 
 ```bash
-pre-commit run --all
+pre-commit run --all-files
 ```
+
+Run `./scripts/format.sh` first so Prettier and the pre-commit fixers do not fight over the same files. The CI pipeline runs the same hooks (gitleaks, YAML/JSON validation and script file-mode checks), so a failing hook fails `check-format-rules`.
 
 ---
 

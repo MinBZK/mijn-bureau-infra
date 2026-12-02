@@ -30,6 +30,20 @@ sources:
         kind: semver
         pattern: ">=0.6.0"
 
+  # Upstream only publishes the mutable `main` tag today. The pipeline stays
+  # skipped until they publish semver tags on a `v*` GitHub tag, at which point
+  # it starts tracking them automatically.
+  find_latest_version:
+    name: "Get latest find tag"
+    kind: dockerimage
+    spec:
+      image: "lasuite/find"
+      architecture: amd64
+      tagfilter: "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+      versionfilter:
+        kind: semver
+        pattern: ">0.0.0"
+
 targets:
   update_menshen_tag:
     name: "Update menshen container tag"
@@ -51,6 +65,38 @@ targets:
     transformers:
       - trimprefix: "v"
     sourceid: menshen_latest_version
+    scmid: default
+
+  update_find_tag:
+    name: "Update find container tag"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/environments/default/container.yaml.gotmpl"
+      key: "$.container.find.tag"
+    sourceid: find_latest_version
+    scmid: default
+
+  update_values_find_tag:
+    name: "Update values find tag"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/apps/find/charts/find/values.yaml"
+      key: "$.find.image.tag"
+    sourceid: find_latest_version
+    scmid: default
+
+  update_find_chart_appVersion:
+    name: "Update find chart appVersion"
+    kind: yaml
+    spec:
+      engine: yamlpath
+      file: "helmfile/apps/find/charts/find/Chart.yaml"
+      key: "$.appVersion"
+    transformers:
+      - trimprefix: "v"
+    sourceid: find_latest_version
     scmid: default
 
 actions:

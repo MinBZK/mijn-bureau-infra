@@ -12,9 +12,13 @@ on:
     branches:
       - "*"
 
+permissions:
+  contents: read
+
 jobs:
   lint-commit-messages:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.event_name == 'pull_request'
 
     steps:
@@ -38,6 +42,7 @@ jobs:
 
   lint-helmfile:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -68,6 +73,7 @@ jobs:
 
   render-helmfile:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -107,6 +113,7 @@ jobs:
 
   verify-policies:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [render-helmfile]
 
     steps:
@@ -131,6 +138,7 @@ jobs:
 
   test-values:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -165,6 +173,7 @@ jobs:
 
   check-format-rules:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.event_name == 'pull_request'
 
     steps:
@@ -180,7 +189,7 @@ jobs:
           python-version: "3.x"
 
       - name: Install prettier
-        run: npm install -g prettier
+        run: npm install -g prettier@3.10.1
 
       - name: Install pre-commit
         run: pip install pre-commit
@@ -202,6 +211,7 @@ jobs:
 
   check-kubernetes-conformance:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [render-helmfile]
 
     steps:
@@ -237,6 +247,7 @@ jobs:
 
   notify-mattermost:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs:
       [
         lint-commit-messages,
@@ -249,7 +260,7 @@ jobs:
       ]
     if: ${{ always() && contains(needs.*.result, 'failure') }}
     steps:
-      - uses: mattermost/action-mattermost-notify@master
+      - uses: mattermost/action-mattermost-notify@v2.1.0
         if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
         with:
           MATTERMOST_WEBHOOK_URL: ${{ secrets.MATTERMOST_WEBHOOK }}

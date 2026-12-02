@@ -60,8 +60,9 @@ const SCREENSHOTS: ScreenshotItem[] = [
     label: "Bestanden",
     icon: "📁",
     image: "/img/screenshots/3-bestanden.png",
-    alt: "Bestandenoverzicht in MijnBureau",
-    description: "Beheer documenten en mappen met heldere rechtenstructuur.",
+    alt: "Bestandenoverzicht in LaSuite Drive",
+    description:
+      "Beheer documenten en mappen met LaSuite Drive en een heldere rechtenstructuur.",
     hotspots: [
       { x: 38, y: 2, targetId: "videobellen", label: "Bekijk Videobellen" },
       { x: 35, y: 33, targetId: "powerpoint", label: "Bekijk Presentaties" },
@@ -111,7 +112,7 @@ const SCREENSHOTS: ScreenshotItem[] = [
     description:
       "Start beveiligde videovergaderingen op je eigen infrastructuur.",
     hotspots: [
-      { x: 44, y: 2, targetId: "nextcloud", label: "Bekijk Bestanden" },
+      { x: 44, y: 2, targetId: "bestanden", label: "Bekijk Bestanden" },
       {
         x: 19,
         y: 45,
@@ -133,17 +134,6 @@ const SCREENSHOTS: ScreenshotItem[] = [
     ],
   },
 
-  {
-    id: "nextcloud",
-    label: "Bestanden",
-    icon: "📁",
-    image: "/img/screenshots/5-nextcloud.png",
-    alt: "Nextcloud integratie in MijnBureau",
-    description: "Deel bestanden en werk samen in teams via Nextcloud.",
-    hotspots: [
-      { x: 51, y: 2, targetId: "ai-assistant", label: "Bekijk AI Assistent" },
-    ],
-  },
   {
     id: "ai-assistant",
     label: "AI Assistent",
@@ -259,18 +249,6 @@ export default function MijnBureauScreenshots(): React.JSX.Element {
                   <span className={styles.hotspotPulse} aria-hidden="true" />
                   <span className={styles.hotspotCore} aria-hidden="true" />
                 </button>
-              ))}
-            </div>
-
-            <div className={styles.progressDots} aria-hidden="true">
-              {SCREENSHOTS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={s.id === activeId ? styles.dotActive : styles.dot}
-                  onClick={() => setActiveId(s.id)}
-                  aria-label={`Ga naar ${s.label}`}
-                />
               ))}
             </div>
           </div>

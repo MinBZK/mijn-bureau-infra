@@ -36,7 +36,8 @@ helm repo update
 helm install cnpg cnpg \
   --namespace cnpg-system \
   --create-namespace \
-  --set crds.create=true
+  --set crds.create=true \
+  --version 0.27.0
 ```
 
 Verify the CRDs are present:
@@ -52,9 +53,36 @@ database volumes. See [PostgreSQL](../operating/datastores/postgresql.md) for th
 configuration.
 
 The cert-manager operator is only required when you use the bundled TLS issuance, and a Gateway API
-controller only when `cluster.gateway` is enabled.
+controller only when `cluster.gateway` is enabled. Install cert-manager with the pinned release that
+the test environments use:
 
-The external secret manager operator is only required when using the external secret option. and a SOPS operator is needed if you want to use SOPS secrets.
+```bash
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.2/cert-manager.yaml
+```
+
+The external secret manager operator is only required when using the external secret option. MijnBureau
+renders `external-secrets.io/v1` resources, so the operator must be version 0.17 or newer (v1beta1 is
+no longer served from that release). A SOPS operator is needed if you want to use SOPS secrets.
+
+```bash
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo update
+helm install external-secrets external-secrets/external-secrets \
+  --namespace external-secrets \
+  --create-namespace \
+  --version 2.15.0
+```
+
+### Supported operator versions
+
+MijnBureau is tested against the operator versions below. Newer patch releases normally work,
+but these are the versions exercised by the test environments.
+
+| Operator                  | Version                            | Required when               |
+| ------------------------- | ---------------------------------- | --------------------------- |
+| CloudNativePG             | 1.27.x (tested with 1.27.4)        | always, for every database  |
+| cert-manager              | 1.16 or newer (tested with 1.16.2) | bundled TLS issuance        |
+| External Secrets Operator | 0.17 or newer (tested with 2.15.0) | `secrets.backend: external` |
 
 An argocd operator is recommended when using gitops method.
 

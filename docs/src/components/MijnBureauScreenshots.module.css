@@ -220,39 +220,6 @@
   }
 }
 
-/* ── Progress indicator dots ────────────────────────────────────── */
-.progressDots {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.dot,
-.dotActive {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  transition:
-    background 160ms,
-    transform 160ms;
-  padding: 0;
-}
-
-.dot {
-  background: var(--rvo-color-grijs-300);
-}
-
-.dot:hover {
-  background: var(--rvo-color-grijs-400);
-}
-
-.dotActive {
-  background: var(--ifm-color-primary);
-  transform: scale(1.4);
-}
-
 /* ── Responsive ─────────────────────────────────────────────────── */
 @media (max-width: 996px) {
   .section {

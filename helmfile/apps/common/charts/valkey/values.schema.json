@@ -1,600 +1,280 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object",
   "properties": {
-    "affinity": {
-      "type": "object"
-    },
+    "affinity": {},
     "auth": {
-      "type": "object",
       "properties": {
-        "aclConfig": {
-          "type": "string"
-        },
-        "aclUsers": {
-          "type": "object"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "usersExistingSecret": {
-          "type": "string"
-        }
+        "aclConfig": {},
+        "aclUsers": {},
+        "enabled": {},
+        "usersExistingSecret": {}
       }
     },
-    "clusterDomain": {
-      "type": "string"
-    },
-    "commonLabels": {
-      "type": "object"
-    },
+    "clusterDomain": {},
+    "commonLabels": {},
     "dataStorage": {
-      "type": "object",
       "properties": {
         "accessModes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "items": {}
         },
-        "annotations": {
-          "type": "object"
-        },
-        "className": {
-          "type": "string"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "hostPath": {
-          "type": "string"
-        },
-        "keepPvc": {
-          "type": "boolean"
-        },
-        "labels": {
-          "type": "object"
-        },
-        "persistentVolumeClaimName": {
-          "type": "string"
-        },
-        "requestedSize": {
-          "type": "string"
-        },
-        "subPath": {
-          "type": "string"
-        },
-        "volumeName": {
-          "type": "string"
-        }
+        "annotations": {},
+        "className": {},
+        "enabled": {},
+        "hostPath": {},
+        "keepPvc": {},
+        "labels": {},
+        "persistentVolumeClaimName": {},
+        "requestedSize": {},
+        "subPath": {},
+        "volumeName": {}
       }
     },
     "deploymentStrategy": {
-      "type": "string",
       "enum": ["RollingUpdate", "Recreate"]
     },
-    "env": {
-      "type": "object"
-    },
-    "extraInitContainers": {
-      "type": "array"
-    },
-    "extraSecretValkeyConfigs": {
-      "type": "boolean"
-    },
-    "extraValkeyConfigs": {
-      "type": "array"
-    },
-    "extraValkeySecrets": {
-      "type": "array"
-    },
-    "extraVolumeMounts": {
-      "type": "array"
-    },
-    "extraVolumes": {
-      "type": "array"
-    },
-    "fullnameOverride": {
-      "type": "string"
-    },
+    "env": {},
+    "extraContainers": {},
+    "extraInitContainers": {},
+    "extraSecretValkeyConfigs": {},
+    "extraValkeyConfigs": {},
+    "extraValkeySecrets": {},
+    "extraVolumeMounts": {},
+    "extraVolumes": {},
+    "fullnameOverride": {},
     "global": {
-      "type": "object",
       "properties": {
-        "imagePullSecrets": {
-          "type": "array"
-        },
-        "imageRegistry": {
-          "type": "string"
-        }
+        "imagePullSecrets": {},
+        "imageRegistry": {}
       }
     },
     "image": {
-      "type": "object",
       "properties": {
-        "pullPolicy": {
-          "type": "string"
-        },
-        "registry": {
-          "type": "string"
-        },
-        "repository": {
-          "type": "string"
-        },
-        "tag": {
-          "type": "string"
-        }
+        "pullPolicy": {},
+        "registry": {},
+        "repository": {},
+        "tag": {}
       }
     },
-    "imagePullSecrets": {
-      "type": "array"
-    },
-    "initResources": {
-      "type": "object"
+    "imagePullSecrets": {},
+    "initResources": {},
+    "livenessProbe": {
+      "properties": {
+        "customProbe": {},
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "timeoutSeconds": {}
+      }
     },
     "metrics": {
-      "type": "object",
       "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
+        "enabled": {},
         "exporter": {
-          "type": "object",
           "properties": {
-            "args": {
-              "type": "array"
-            },
-            "command": {
-              "type": "array"
-            },
-            "extraEnvs": {
-              "type": "object"
-            },
-            "extraExporterSecrets": {
-              "type": "array"
-            },
-            "extraVolumeMounts": {
-              "type": "array"
-            },
+            "args": {},
+            "command": {},
+            "extraEnvs": {},
+            "extraExporterSecrets": {},
+            "extraVolumeMounts": {},
             "image": {
-              "type": "object",
               "properties": {
-                "pullPolicy": {
-                  "type": "string"
-                },
-                "registry": {
-                  "type": "string"
-                },
-                "repository": {
-                  "type": "string"
-                },
-                "tag": {
-                  "type": "string"
-                }
+                "pullPolicy": {},
+                "registry": {},
+                "repository": {},
+                "tag": {}
               }
             },
-            "port": {
-              "type": "integer"
-            },
-            "resources": {
-              "type": "object"
-            },
-            "securityContext": {
-              "type": "object"
-            }
+            "port": {},
+            "resources": {},
+            "securityContext": {}
           }
         },
         "podMonitor": {
-          "type": "object",
           "properties": {
-            "additionalLabels": {
-              "type": "object"
-            },
-            "annotations": {
-              "type": "object"
-            },
-            "enabled": {
-              "type": "boolean"
-            },
-            "extraLabels": {
-              "type": "object"
-            },
-            "honorLabels": {
-              "type": "boolean"
-            },
-            "interval": {
-              "type": "string"
-            },
-            "metricRelabelings": {
-              "type": "array"
-            },
-            "podTargetLabels": {
-              "type": "array"
-            },
-            "port": {
-              "type": "string"
-            },
-            "relabelings": {
-              "type": "array"
-            },
-            "sampleLimit": {
-              "type": "boolean"
-            },
-            "scrapeTimeout": {
-              "type": "string"
-            },
-            "targetLimit": {
-              "type": "boolean"
-            }
+            "additionalLabels": {},
+            "annotations": {},
+            "enabled": {},
+            "extraLabels": {},
+            "honorLabels": {},
+            "interval": {},
+            "metricRelabelings": {},
+            "podTargetLabels": {},
+            "port": {},
+            "relabelings": {},
+            "sampleLimit": {},
+            "scrapeTimeout": {},
+            "targetLimit": {}
           }
         },
         "prometheusRule": {
-          "type": "object",
           "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
-            "extraAnnotations": {
-              "type": "object"
-            },
-            "extraLabels": {
-              "type": "object"
-            },
-            "rules": {
-              "type": "array"
-            }
+            "enabled": {},
+            "extraAnnotations": {},
+            "extraLabels": {},
+            "rules": {}
           }
         },
         "service": {
-          "type": "object",
           "properties": {
-            "annotations": {
-              "type": "object"
-            },
-            "appProtocol": {
-              "type": "string"
-            },
-            "enabled": {
-              "type": "boolean"
-            },
-            "extraLabels": {
-              "type": "object"
-            },
+            "annotations": {},
+            "appProtocol": {},
+            "enabled": {},
+            "extraLabels": {},
             "ports": {
-              "type": "object",
               "properties": {
-                "http": {
-                  "type": "integer"
-                }
+                "http": {}
               }
-            },
-            "type": {
-              "type": "string"
             }
           }
         },
         "serviceMonitor": {
-          "type": "object",
           "properties": {
-            "additionalLabels": {
-              "type": "object"
-            },
-            "annotations": {
-              "type": "object"
-            },
-            "enabled": {
-              "type": "boolean"
-            },
-            "extraLabels": {
-              "type": "object"
-            },
-            "honorLabels": {
-              "type": "boolean"
-            },
-            "interval": {
-              "type": "string"
-            },
-            "metricRelabelings": {
-              "type": "array"
-            },
-            "podTargetLabels": {
-              "type": "array"
-            },
-            "port": {
-              "type": "string"
-            },
-            "relabelings": {
-              "type": "array"
-            },
-            "sampleLimit": {
-              "type": "boolean"
-            },
-            "scrapeTimeout": {
-              "type": "string"
-            },
-            "targetLimit": {
-              "type": "boolean"
-            }
+            "additionalLabels": {},
+            "annotations": {},
+            "enabled": {},
+            "extraLabels": {},
+            "honorLabels": {},
+            "interval": {},
+            "metricRelabelings": {},
+            "podTargetLabels": {},
+            "port": {},
+            "relabelings": {},
+            "sampleLimit": {},
+            "scrapeTimeout": {},
+            "targetLimit": {}
           }
         }
       }
     },
-    "nameOverride": {
-      "type": "string"
-    },
-    "networkPolicy": {
-      "type": "object"
-    },
-    "nodeSelector": {
-      "type": "object"
-    },
-    "podAnnotations": {
-      "type": "object"
-    },
-    "podLabels": {
-      "type": "object"
-    },
-    "podSecurityContext": {
-      "type": "object",
+    "nameOverride": {},
+    "networkPolicy": {},
+    "nodeSelector": {},
+    "podAnnotations": {},
+    "podDisruptionBudget": {
       "properties": {
-        "fsGroup": {
-          "type": "integer"
-        },
-        "runAsGroup": {
-          "type": "integer"
-        },
-        "runAsUser": {
-          "type": "integer"
-        },
+        "enabled": {},
+        "maxUnavailable": {},
+        "minAvailable": {},
+        "unhealthyPodEvictionPolicy": {}
+      }
+    },
+    "podLabels": {},
+    "podSecurityContext": {
+      "properties": {
+        "fsGroup": {},
+        "runAsGroup": {},
+        "runAsUser": {},
         "seccompProfile": {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string"
-            }
-          }
+          "properties": {}
         }
       }
     },
-    "priorityClassName": {
-      "type": "string"
-    },
-    "runtimeClassName": {
-      "type": "string"
+    "priorityClassName": {},
+    "readinessProbe": {
+      "properties": {
+        "customProbe": {},
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
     },
     "replica": {
-      "type": "object",
       "properties": {
-        "disklessSync": {
-          "type": "boolean"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "minReplicasMaxLag": {
-          "type": "integer"
-        },
-        "minReplicasToWrite": {
-          "type": "integer"
-        },
+        "disklessSync": {},
+        "enabled": {},
+        "minReplicasMaxLag": {},
+        "minReplicasToWrite": {},
         "persistence": {
-          "type": "object",
           "properties": {
             "accessModes": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "items": {}
             },
-            "size": {
-              "type": "string"
-            },
-            "storageClass": {
-              "type": "string"
-            }
+            "size": {},
+            "storageClass": {}
           }
         },
-        "persistentVolumeClaimRetentionPolicy": {
-          "type": "object"
-        },
-        "replicas": {
-          "type": "integer"
-        },
-        "replicationUser": {
-          "type": "string"
-        },
+        "persistentVolumeClaimRetentionPolicy": {},
+        "replicas": {},
+        "replicationUser": {},
         "service": {
-          "type": "object",
           "properties": {
-            "annotations": {
-              "type": "object"
-            },
-            "appProtocol": {
-              "type": "string"
-            },
-            "clusterIP": {
-              "type": "string"
-            },
-            "enabled": {
-              "type": "boolean"
-            },
-            "loadBalancerClass": {
-              "type": "string"
-            },
-            "loadBalancerSourceRanges": {
-              "type": "array"
-            },
-            "nodePort": {
-              "type": "integer"
-            },
-            "port": {
-              "type": "integer"
-            },
-            "type": {
-              "type": "string"
-            }
+            "annotations": {},
+            "appProtocol": {},
+            "clusterIP": {},
+            "enabled": {},
+            "loadBalancerClass": {},
+            "loadBalancerSourceRanges": {},
+            "nodePort": {},
+            "port": {}
           }
         }
       }
     },
-    "resources": {
-      "type": "object"
-    },
+    "resources": {},
+    "runtimeClassName": {},
     "securityContext": {
-      "type": "object",
       "properties": {
-        "allowPrivilegeEscalation": {
-          "type": "boolean"
-        },
+        "allowPrivilegeEscalation": {},
         "capabilities": {
-          "type": "object",
           "properties": {
             "drop": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "items": {}
             }
           }
         },
-        "readOnlyRootFilesystem": {
-          "type": "boolean"
-        },
-        "runAsNonRoot": {
-          "type": "boolean"
-        },
-        "runAsUser": {
-          "type": "integer"
-        }
+        "readOnlyRootFilesystem": {},
+        "runAsNonRoot": {},
+        "runAsUser": {}
       }
     },
     "service": {
-      "type": "object",
       "properties": {
-        "annotations": {
-          "type": "object"
-        },
-        "appProtocol": {
-          "type": "string"
-        },
-        "clusterIP": {
-          "type": "string"
-        },
-        "loadBalancerClass": {
-          "type": "string"
-        },
-        "loadBalancerSourceRanges": {
-          "type": "array"
-        },
-        "nodePort": {
-          "type": "integer"
-        },
-        "port": {
-          "type": "integer"
-        },
-        "type": {
-          "type": "string"
-        }
+        "annotations": {},
+        "appProtocol": {},
+        "clusterIP": {},
+        "loadBalancerClass": {},
+        "loadBalancerSourceRanges": {},
+        "nodePort": {},
+        "port": {}
       }
     },
     "serviceAccount": {
-      "type": "object",
       "properties": {
-        "annotations": {
-          "type": "object"
-        },
-        "automount": {
-          "type": "boolean"
-        },
-        "create": {
-          "type": "boolean"
-        },
-        "name": {
-          "type": "string"
-        }
+        "annotations": {},
+        "automount": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "startupProbe": {
+      "properties": {
+        "customProbe": {},
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "timeoutSeconds": {}
       }
     },
     "tls": {
-      "type": "object",
       "properties": {
-        "caPublicKey": {
-          "type": "string"
-        },
-        "dhParamKey": {
-          "type": "string"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "existingSecret": {
-          "type": "string"
-        },
-        "requireClientCertificate": {
-          "type": "boolean"
-        },
-        "serverKey": {
-          "type": "string"
-        },
-        "serverPublicKey": {
-          "type": "string"
-        }
+        "caPublicKey": {},
+        "dhParamKey": {},
+        "enabled": {},
+        "existingSecret": {},
+        "requireClientCertificate": {},
+        "serverKey": {},
+        "serverPublicKey": {}
       }
     },
-    "tolerations": {
-      "type": "array"
-    },
-    "topologySpreadConstraints": {
-      "type": "array"
-    },
-    "podDisruptionBudget": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "minAvailable": {
-          "oneOf": [
-            {
-              "type": "integer",
-              "minimum": 0
-            },
-            {
-              "type": "string",
-              "pattern": "^[0-9]+%$"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "maxUnavailable": {
-          "oneOf": [
-            {
-              "type": "integer",
-              "minimum": 0
-            },
-            {
-              "type": "string",
-              "pattern": "^[0-9]+%$"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "unhealthyPodEvictionPolicy": {
-          "type": ["string", "null"],
-          "enum": ["IfHealthyBudget", "AlwaysAllow", "", null]
-        }
-      }
-    },
-    "valkeyConfig": {
-      "type": "string"
-    },
-    "valkeyLogLevel": {
-      "type": "string"
-    },
-    "workloadAnnotations": {
-      "type": "object"
-    }
+    "tolerations": {},
+    "topologySpreadConstraints": {},
+    "valkeyConfig": {},
+    "valkeyLogLevel": {},
+    "workloadAnnotations": {}
   }
 }

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "auth": {
+      "properties": {
+        "accessKey": {},
+        "accessKeyKey": {},
+        "enabled": {},
+        "existingSecret": {},
+        "secretKey": {},
+        "secretKeyKey": {}
+      }
+    },
+    "buckets": {},
+    "clusterDomain": {},
+    "commonAnnotations": {},
+    "commonLabels": {},
+    "fullnameOverride": {},
+    "global": {
+      "properties": {
+        "compatibility": {
+          "properties": {
+            "openshift": {
+              "properties": {
+                "adaptSecurityContext": {}
+              }
+            }
+          }
+        },
+        "defaultStorageClass": {},
+        "imagePullSecrets": {},
+        "imageRegistry": {}
+      }
+    },
+    "image": {
+      "properties": {
+        "digest": {},
+        "pullPolicy": {},
+        "pullSecrets": {},
+        "registry": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "ingress": {
+      "properties": {
+        "annotations": {},
+        "enabled": {},
+        "hostname": {},
+        "path": {},
+        "pathType": {},
+        "tls": {}
+      }
+    },
+    "kubeVersion": {},
+    "metrics": {
+      "properties": {
+        "enabled": {},
+        "serviceMonitor": {
+          "properties": {
+            "enabled": {},
+            "interval": {},
+            "labels": {},
+            "scrapeTimeout": {}
+          }
+        }
+      }
+    },
+    "nameOverride": {},
+    "networkPolicy": {
+      "properties": {
+        "enabled": {},
+        "extraEgress": {},
+        "extraIngress": {},
+        "gatewayNamespace": {},
+        "ingressPodMatchLabels": {},
+        "metricsNamespace": {}
+      }
+    },
+    "persistence": {
+      "properties": {
+        "accessModes": {
+          "items": {}
+        },
+        "annotations": {},
+        "enabled": {},
+        "existingClaim": {},
+        "size": {},
+        "storageClass": {}
+      }
+    },
+    "server": {
+      "properties": {
+        "affinity": {},
+        "allowedOrigins": {},
+        "containerSecurityContext": {},
+        "externalUrl": {},
+        "extraArgs": {},
+        "filerMaxMB": {},
+        "livenessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "maxVolumes": {},
+        "minFreeSpace": {},
+        "nodeSelector": {},
+        "podAnnotations": {},
+        "podLabels": {},
+        "podSecurityContext": {},
+        "ports": {
+          "properties": {
+            "filer": {},
+            "master": {},
+            "metrics": {},
+            "s3": {},
+            "volume": {}
+          }
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "replicaCount": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "runtimeClassName": {},
+        "startupProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "terminationGracePeriodSeconds": {},
+        "tolerations": {},
+        "topologySpreadConstraints": {},
+        "volumeSizeLimitMB": {}
+      }
+    },
+    "service": {
+      "properties": {
+        "annotations": {}
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "annotations": {},
+        "automountServiceAccountToken": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "setupJob": {
+      "properties": {
+        "activeDeadlineSeconds": {},
+        "backoffLimit": {},
+        "enabled": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "ttlSecondsAfterFinished": {}
+      }
+    }
+  }
+}

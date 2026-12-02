@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "cluster": {
+      "properties": {
+        "gateway": {
+          "properties": {
+            "name": {},
+            "namespace": {}
+          }
+        },
+        "ingress": {
+          "properties": {
+            "annotations": {}
+          }
+        },
+        "routingMode": {},
+        "tls": {
+          "properties": {
+            "selfSigned": {}
+          }
+        }
+      }
+    },
+    "ingress": {
+      "properties": {
+        "hostname": {}
+      }
+    },
+    "serviceName": {},
+    "servicePort": {}
+  }
+}

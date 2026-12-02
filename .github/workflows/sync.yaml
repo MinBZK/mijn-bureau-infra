@@ -12,9 +12,13 @@ on:
   schedule:
     - cron: "0 5 * * *" # Every Day at 05:00 UTC
 
+permissions:
+  contents: read
+
 jobs:
   sync-forgejo:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "affinity": {},
+    "commonAnnotations": {},
+    "commonLabels": {},
+    "containerPorts": {
+      "properties": {
+        "http": {}
+      }
+    },
+    "containerSecurityContext": {},
+    "customLivenessProbe": {},
+    "customReadinessProbe": {},
+    "customStartupProbe": {},
+    "extraDeploy": {},
+    "extraVolumeMounts": {},
+    "extraVolumes": {},
+    "fullnameOverride": {},
+    "global": {
+      "properties": {
+        "imagePullSecrets": {},
+        "imageRegistry": {}
+      }
+    },
+    "image": {
+      "properties": {
+        "pullPolicy": {},
+        "pullSecrets": {},
+        "registry": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "ingress": {
+      "properties": {
+        "annotations": {},
+        "enabled": {},
+        "extraHosts": {},
+        "extraPaths": {},
+        "extraRules": {},
+        "extraTls": {},
+        "hostname": {},
+        "ingressClassName": {},
+        "path": {},
+        "pathType": {},
+        "secrets": {},
+        "selfSigned": {},
+        "tls": {}
+      }
+    },
+    "livenessProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "metrics": {
+      "properties": {
+        "containerPorts": {
+          "properties": {
+            "metrics": {}
+          }
+        },
+        "enabled": {},
+        "image": {
+          "properties": {
+            "pullPolicy": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
+          }
+        },
+        "prometheusRule": {
+          "properties": {
+            "additionalLabels": {},
+            "enabled": {},
+            "namespace": {},
+            "rules": {}
+          }
+        },
+        "resources": {},
+        "resourcesPreset": {},
+        "service": {
+          "properties": {
+            "annotations": {},
+            "port": {}
+          }
+        },
+        "serviceMonitor": {
+          "properties": {
+            "enabled": {},
+            "interval": {},
+            "labels": {},
+            "metricRelabelings": {},
+            "namespace": {},
+            "relabelings": {},
+            "scrapeTimeout": {}
+          }
+        }
+      }
+    },
+    "nameOverride": {},
+    "namespaceOverride": {},
+    "networkPolicy": {
+      "properties": {
+        "allowExternal": {},
+        "allowExternalEgress": {},
+        "enabled": {},
+        "extraEgress": {},
+        "extraIngress": {},
+        "ingressNSMatchLabels": {},
+        "ingressNSPodMatchLabels": {}
+      }
+    },
+    "nodeSelector": {},
+    "pdb": {
+      "properties": {
+        "create": {},
+        "maxUnavailable": {},
+        "minAvailable": {}
+      }
+    },
+    "podAnnotations": {},
+    "podLabels": {},
+    "podSecurityContext": {},
+    "priorityClassName": {},
+    "readinessProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "path": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "replicaCount": {},
+    "resources": {},
+    "resourcesPreset": {},
+    "revisionHistoryLimit": {},
+    "serverBlock": {},
+    "service": {
+      "properties": {
+        "annotations": {},
+        "ports": {
+          "properties": {
+            "http": {}
+          }
+        },
+        "targetPort": {
+          "properties": {
+            "http": {}
+          }
+        }
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "annotations": {},
+        "automountServiceAccountToken": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "startupProbe": {
+      "properties": {
+        "enabled": {},
+        "failureThreshold": {},
+        "initialDelaySeconds": {},
+        "periodSeconds": {},
+        "successThreshold": {},
+        "timeoutSeconds": {}
+      }
+    },
+    "tolerations": {}
+  }
+}

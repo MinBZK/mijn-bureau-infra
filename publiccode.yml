@@ -1,4 +1,4 @@
-publiccodeYmlVersion: "0.2"
+publiccodeYmlVersion: "0.7"
 categories:
   - it-development
 description:
@@ -15,7 +15,7 @@ description:
       MijnBureau is a open-source, cloud-native, digital workplace suite.
 
     shortDescription: MijnBureau deployment
-developmentStatus: concept
+developmentStatus: beta
 legal:
   license: EUPL-1.2
 localisation:
@@ -29,6 +29,6 @@ maintenance:
   type: community
 name: MijnBureau deployment
 platforms:
-  - docs
+  - linux
 softwareType: standalone/web
 url: "https://github.com/MinBZK/mijn-bureau-infra"

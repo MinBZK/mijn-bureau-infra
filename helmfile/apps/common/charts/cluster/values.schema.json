@@ -1,941 +1,441 @@
 {
-  "$schema": "http://json-schema.org/schema#",
-  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
     "backups": {
-      "type": "object",
       "properties": {
         "azure": {
-          "type": "object",
           "properties": {
-            "connectionString": {
-              "type": "string"
-            },
-            "containerName": {
-              "type": "string"
-            },
-            "inheritFromAzureAD": {
-              "type": "boolean"
-            },
-            "path": {
-              "type": "string"
-            },
-            "serviceName": {
-              "type": "string"
-            },
-            "storageAccount": {
-              "type": "string"
-            },
-            "storageKey": {
-              "type": "string"
-            },
-            "storageSasToken": {
-              "type": "string"
-            }
+            "connectionString": {},
+            "containerName": {},
+            "inheritFromAzureAD": {},
+            "path": {},
+            "serviceName": {},
+            "storageAccount": {},
+            "storageKey": {},
+            "storageSasToken": {}
           }
         },
         "data": {
-          "type": "object",
           "properties": {
-            "compression": {
-              "type": "string"
-            },
-            "encryption": {
-              "type": "string"
-            },
-            "jobs": {
-              "type": "integer"
-            }
+            "compression": {},
+            "encryption": {},
+            "jobs": {}
           }
         },
-        "destinationPath": {
-          "type": "string"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
+        "destinationPath": {},
+        "enabled": {},
         "endpointCA": {
-          "type": "object",
           "properties": {
-            "create": {
-              "type": "boolean"
-            },
-            "key": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "value": {
-              "type": "string"
-            }
+            "create": {},
+            "key": {},
+            "name": {},
+            "value": {}
           }
         },
-        "endpointURL": {
-          "type": "string"
-        },
+        "endpointURL": {},
         "google": {
-          "type": "object",
           "properties": {
-            "applicationCredentials": {
-              "type": "string"
-            },
-            "bucket": {
-              "type": "string"
-            },
-            "gkeEnvironment": {
-              "type": "boolean"
-            },
-            "path": {
-              "type": "string"
-            }
+            "applicationCredentials": {},
+            "bucket": {},
+            "gkeEnvironment": {},
+            "path": {}
           }
         },
-        "provider": {
-          "type": "string"
-        },
-        "retentionPolicy": {
-          "type": "string"
-        },
+        "provider": {},
+        "retentionPolicy": {},
         "s3": {
-          "type": "object",
           "properties": {
-            "accessKey": {
-              "type": "string"
-            },
-            "bucket": {
-              "type": "string"
-            },
-            "inheritFromIAMRole": {
-              "type": "boolean"
-            },
-            "path": {
-              "type": "string"
-            },
-            "region": {
-              "type": "string"
-            },
-            "secretKey": {
-              "type": "string"
-            }
+            "accessKey": {},
+            "bucket": {},
+            "inheritFromIAMRole": {},
+            "path": {},
+            "region": {},
+            "secretKey": {}
           }
         },
         "scheduledBackups": {
-          "type": "array",
           "items": {
-            "type": "object",
             "properties": {
-              "backupOwnerReference": {
-                "type": "string"
-              },
-              "method": {
-                "type": "string"
-              },
-              "name": {
-                "type": "string"
-              },
-              "schedule": {
-                "type": "string"
-              }
+              "backupOwnerReference": {},
+              "method": {},
+              "name": {},
+              "schedule": {}
             }
           }
         },
         "secret": {
-          "type": "object",
           "properties": {
-            "create": {
-              "type": "boolean"
-            },
-            "name": {
-              "type": "string"
-            }
+            "create": {},
+            "name": {}
           }
         },
         "wal": {
-          "type": "object",
           "properties": {
-            "compression": {
-              "type": "string"
-            },
-            "encryption": {
-              "type": "string"
-            },
-            "maxParallel": {
-              "type": "integer"
-            }
+            "compression": {},
+            "encryption": {},
+            "maxParallel": {}
           }
         }
       }
     },
     "cluster": {
-      "type": "object",
       "properties": {
-        "additionalLabels": {
-          "type": "object"
-        },
+        "additionalLabels": {},
         "affinity": {
-          "type": "object",
           "properties": {
-            "topologyKey": {
-              "type": "string"
-            }
+            "topologyKey": {}
           }
         },
-        "annotations": {
-          "type": "object"
-        },
-        "certificates": {
-          "type": "object"
-        },
+        "annotations": {},
+        "certificates": {},
         "console": {
-          "type": "object",
           "properties": {
-            "enabled": {
-              "type": "boolean"
-            }
+            "enabled": {}
           }
         },
-        "enablePDB": {
-          "type": "boolean"
-        },
-        "enableSuperuserAccess": {
-          "type": "boolean"
-        },
-        "env": {
-          "type": "array"
-        },
-        "envFrom": {
-          "type": "array"
-        },
-        "imageCatalogRef": {
-          "type": "object"
-        },
-        "imageName": {
-          "type": "string"
-        },
-        "imagePullPolicy": {
-          "type": "string"
-        },
-        "imagePullSecrets": {
-          "type": "array"
-        },
-        "initdb": {
-          "type": "object"
-        },
-        "instances": {
-          "type": "integer"
-        },
-        "logLevel": {
-          "type": "string"
-        },
+        "enablePDB": {},
+        "enableSuperuserAccess": {},
+        "env": {},
+        "envFrom": {},
+        "imageCatalogRef": {},
+        "imageName": {},
+        "imagePullPolicy": {},
+        "imagePullSecrets": {},
+        "initdb": {},
+        "instances": {},
+        "logLevel": {},
         "monitoring": {
-          "type": "object",
           "properties": {
-            "customQueries": {
-              "type": "array"
-            },
-            "customQueriesSecret": {
-              "type": "array"
-            },
-            "disableDefaultQueries": {
-              "type": "boolean"
-            },
-            "enabled": {
-              "type": "boolean"
-            },
+            "customQueries": {},
+            "customQueriesSecret": {},
+            "disableDefaultQueries": {},
+            "enabled": {},
             "instrumentation": {
-              "type": "object",
               "properties": {
-                "logicalReplication": {
-                  "type": "boolean"
-                }
+                "logicalReplication": {}
               }
             },
             "podMonitor": {
-              "type": "object",
               "properties": {
-                "enabled": {
-                  "type": "boolean"
-                },
-                "metricRelabelings": {
-                  "type": "array"
-                },
-                "relabelings": {
-                  "type": "array"
-                }
+                "enabled": {},
+                "metricRelabelings": {},
+                "relabelings": {}
               }
             },
             "prometheusRule": {
-              "type": "object",
               "properties": {
-                "enabled": {
-                  "type": "boolean"
-                },
-                "excludeRules": {
-                  "type": "array"
-                }
+                "enabled": {},
+                "excludeRules": {}
               }
             }
           }
         },
-        "podSecurityContext": {
-          "type": "object"
-        },
-        "postgresGID": {
-          "type": "integer"
-        },
-        "postgresUID": {
-          "type": "integer"
-        },
+        "podSecurityContext": {},
+        "postgresGID": {},
+        "postgresUID": {},
         "postgresql": {
-          "type": "object",
           "properties": {
-            "ldap": {
-              "type": "object"
-            },
-            "parameters": {
-              "type": "object"
-            },
-            "pg_hba": {
-              "type": "array"
-            },
-            "pg_ident": {
-              "type": "array"
-            },
-            "shared_preload_libraries": {
-              "type": "array"
-            },
-            "synchronous": {
-              "type": "object"
-            }
+            "ldap": {},
+            "parameters": {},
+            "pg_hba": {},
+            "pg_ident": {},
+            "shared_preload_libraries": {},
+            "synchronous": {}
           }
         },
-        "primaryUpdateMethod": {
-          "type": "string"
-        },
-        "primaryUpdateStrategy": {
-          "type": "string"
-        },
-        "priorityClassName": {
-          "type": "string"
-        },
-        "resources": {
-          "type": "object"
-        },
-        "roles": {
-          "type": "array"
-        },
-        "securityContext": {
-          "type": "object"
-        },
-        "serviceAccountTemplate": {
-          "type": "object"
-        },
-        "services": {
-          "type": "object"
-        },
+        "primaryUpdateMethod": {},
+        "primaryUpdateStrategy": {},
+        "priorityClassName": {},
+        "resources": {},
+        "roles": {},
+        "securityContext": {},
+        "serviceAccountTemplate": {},
+        "services": {},
         "storage": {
-          "type": "object",
           "properties": {
-            "size": {
-              "type": "string"
-            },
-            "storageClass": {
-              "type": "string"
-            }
+            "size": {},
+            "storageClass": {}
           }
         },
-        "superuserSecret": {
-          "type": "string"
-        },
+        "superuserSecret": {},
         "walStorage": {
-          "type": "object",
           "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
-            "size": {
-              "type": "string"
-            },
-            "storageClass": {
-              "type": "string"
-            }
+            "enabled": {},
+            "size": {},
+            "storageClass": {}
           }
         }
       }
     },
-    "databases": {
-      "type": "array"
-    },
-    "fullnameOverride": {
-      "type": "string"
-    },
+    "databases": {},
+    "fullnameOverride": {},
     "imageCatalog": {
-      "type": "object",
       "properties": {
-        "create": {
-          "type": "boolean"
-        },
-        "images": {
-          "type": "array"
-        }
+        "create": {},
+        "images": {}
       }
     },
-    "mode": {
-      "type": "string"
-    },
-    "nameOverride": {
-      "type": "string"
-    },
-    "namespaceOverride": {
-      "type": "string"
-    },
-    "poolers": {
-      "type": "array"
-    },
+    "mode": {},
+    "nameOverride": {},
+    "namespaceOverride": {},
+    "poolers": {},
     "recovery": {
-      "type": "object",
       "properties": {
         "azure": {
-          "type": "object",
           "properties": {
-            "connectionString": {
-              "type": "string"
-            },
-            "containerName": {
-              "type": "string"
-            },
-            "inheritFromAzureAD": {
-              "type": "boolean"
-            },
-            "path": {
-              "type": "string"
-            },
-            "serviceName": {
-              "type": "string"
-            },
-            "storageAccount": {
-              "type": "string"
-            },
-            "storageKey": {
-              "type": "string"
-            },
-            "storageSasToken": {
-              "type": "string"
-            }
+            "connectionString": {},
+            "containerName": {},
+            "inheritFromAzureAD": {},
+            "path": {},
+            "serviceName": {},
+            "storageAccount": {},
+            "storageKey": {},
+            "storageSasToken": {}
           }
         },
-        "backupName": {
-          "type": "string"
-        },
-        "clusterName": {
-          "type": "string"
-        },
-        "database": {
-          "type": "string"
-        },
-        "destinationPath": {
-          "type": "string"
-        },
+        "backupName": {},
+        "clusterName": {},
+        "database": {},
+        "destinationPath": {},
         "endpointCA": {
-          "type": "object",
           "properties": {
-            "create": {
-              "type": "boolean"
-            },
-            "key": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "value": {
-              "type": "string"
-            }
+            "create": {},
+            "key": {},
+            "name": {},
+            "value": {}
           }
         },
-        "endpointURL": {
-          "type": "string"
-        },
+        "endpointURL": {},
         "google": {
-          "type": "object",
           "properties": {
-            "applicationCredentials": {
-              "type": "string"
-            },
-            "bucket": {
-              "type": "string"
-            },
-            "gkeEnvironment": {
-              "type": "boolean"
-            },
-            "path": {
-              "type": "string"
-            }
+            "applicationCredentials": {},
+            "bucket": {},
+            "gkeEnvironment": {},
+            "path": {}
           }
         },
         "import": {
-          "type": "object",
           "properties": {
-            "databases": {
-              "type": "array"
-            },
-            "pgDumpExtraOptions": {
-              "type": "array"
-            },
-            "pgRestoreExtraOptions": {
-              "type": "array"
-            },
-            "postImportApplicationSQL": {
-              "type": "array"
-            },
-            "roles": {
-              "type": "array"
-            },
-            "schemaOnly": {
-              "type": "boolean"
-            },
+            "databases": {},
+            "pgDumpExtraOptions": {},
+            "pgRestoreExtraOptions": {},
+            "postImportApplicationSQL": {},
+            "roles": {},
+            "schemaOnly": {},
             "source": {
-              "type": "object",
               "properties": {
-                "database": {
-                  "type": "string"
-                },
-                "host": {
-                  "type": "string"
-                },
+                "database": {},
+                "host": {},
                 "passwordSecret": {
-                  "type": "object",
                   "properties": {
-                    "create": {
-                      "type": "boolean"
-                    },
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "value": {
-                      "type": "string"
-                    }
+                    "create": {},
+                    "key": {},
+                    "name": {},
+                    "value": {}
                   }
                 },
-                "port": {
-                  "type": "integer"
-                },
+                "port": {},
                 "sslCertSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
                 "sslKeySecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "sslMode": {
-                  "type": "string"
-                },
+                "sslMode": {},
                 "sslRootCertSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "username": {
-                  "type": "string"
-                }
+                "username": {}
               }
-            },
-            "type": {
-              "type": "string"
             }
           }
         },
-        "method": {
-          "type": "string"
-        },
-        "owner": {
-          "type": "string"
-        },
+        "method": {},
+        "owner": {},
         "pgBaseBackup": {
-          "type": "object",
           "properties": {
-            "database": {
-              "type": "string"
-            },
-            "owner": {
-              "type": "string"
-            },
-            "secretName": {
-              "type": "string"
-            },
+            "database": {},
+            "owner": {},
+            "secretName": {},
             "source": {
-              "type": "object",
               "properties": {
-                "database": {
-                  "type": "string"
-                },
-                "host": {
-                  "type": "string"
-                },
+                "database": {},
+                "host": {},
                 "passwordSecret": {
-                  "type": "object",
                   "properties": {
-                    "create": {
-                      "type": "boolean"
-                    },
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "value": {
-                      "type": "string"
-                    }
+                    "create": {},
+                    "key": {},
+                    "name": {},
+                    "value": {}
                   }
                 },
-                "port": {
-                  "type": "integer"
-                },
+                "port": {},
                 "sslCertSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
                 "sslKeySecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "sslMode": {
-                  "type": "string"
-                },
+                "sslMode": {},
                 "sslRootCertSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "username": {
-                  "type": "string"
-                }
+                "username": {}
               }
             }
           }
         },
         "pitrTarget": {
-          "type": "object",
           "properties": {
-            "time": {
-              "type": "string"
-            }
+            "time": {}
           }
         },
-        "provider": {
-          "type": "string"
-        },
+        "provider": {},
         "s3": {
-          "type": "object",
           "properties": {
-            "accessKey": {
-              "type": "string"
-            },
-            "bucket": {
-              "type": "string"
-            },
-            "inheritFromIAMRole": {
-              "type": "boolean"
-            },
-            "path": {
-              "type": "string"
-            },
-            "region": {
-              "type": "string"
-            },
-            "secretKey": {
-              "type": "string"
-            }
+            "accessKey": {},
+            "bucket": {},
+            "inheritFromIAMRole": {},
+            "path": {},
+            "region": {},
+            "secretKey": {}
           }
         },
         "secret": {
-          "type": "object",
           "properties": {
-            "create": {
-              "type": "boolean"
-            },
-            "name": {
-              "type": "string"
-            }
+            "create": {},
+            "name": {}
           }
         }
       }
     },
     "replica": {
-      "type": "object",
       "properties": {
         "bootstrap": {
-          "type": "object",
           "properties": {
-            "database": {
-              "type": "string"
-            },
-            "owner": {
-              "type": "string"
-            },
-            "secret": {
-              "type": "string"
-            },
-            "source": {
-              "type": "string"
-            }
+            "database": {},
+            "owner": {},
+            "secret": {},
+            "source": {}
           }
         },
-        "minApplyDelay": {
-          "type": "string"
-        },
+        "minApplyDelay": {},
         "origin": {
-          "type": "object",
           "properties": {
             "objectStore": {
-              "type": "object",
               "properties": {
                 "azure": {
-                  "type": "object",
                   "properties": {
-                    "connectionString": {
-                      "type": "string"
-                    },
-                    "containerName": {
-                      "type": "string"
-                    },
-                    "inheritFromAzureAD": {
-                      "type": "boolean"
-                    },
-                    "path": {
-                      "type": "string"
-                    },
-                    "serviceName": {
-                      "type": "string"
-                    },
-                    "storageAccount": {
-                      "type": "string"
-                    },
-                    "storageKey": {
-                      "type": "string"
-                    },
-                    "storageSasToken": {
-                      "type": "string"
-                    }
+                    "connectionString": {},
+                    "containerName": {},
+                    "inheritFromAzureAD": {},
+                    "path": {},
+                    "serviceName": {},
+                    "storageAccount": {},
+                    "storageKey": {},
+                    "storageSasToken": {}
                   }
                 },
-                "clusterName": {
-                  "type": "string"
-                },
-                "destinationPath": {
-                  "type": "string"
-                },
+                "clusterName": {},
+                "destinationPath": {},
                 "endpointCA": {
-                  "type": "object",
                   "properties": {
-                    "create": {
-                      "type": "boolean"
-                    },
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    },
-                    "value": {
-                      "type": "string"
-                    }
+                    "create": {},
+                    "key": {},
+                    "name": {},
+                    "value": {}
                   }
                 },
                 "google": {
-                  "type": "object",
                   "properties": {
-                    "applicationCredentials": {
-                      "type": "string"
-                    },
-                    "bucket": {
-                      "type": "string"
-                    },
-                    "gkeEnvironment": {
-                      "type": "boolean"
-                    },
-                    "path": {
-                      "type": "string"
-                    }
+                    "applicationCredentials": {},
+                    "bucket": {},
+                    "gkeEnvironment": {},
+                    "path": {}
                   }
                 },
-                "provider": {
-                  "type": "string"
-                },
+                "provider": {},
                 "s3": {
-                  "type": "object",
                   "properties": {
-                    "accessKey": {
-                      "type": "string"
-                    },
-                    "bucket": {
-                      "type": "string"
-                    },
-                    "inheritFromIAMRole": {
-                      "type": "boolean"
-                    },
-                    "path": {
-                      "type": "string"
-                    },
-                    "region": {
-                      "type": "string"
-                    },
-                    "secretKey": {
-                      "type": "string"
-                    }
+                    "accessKey": {},
+                    "bucket": {},
+                    "inheritFromIAMRole": {},
+                    "path": {},
+                    "region": {},
+                    "secretKey": {}
                   }
                 },
                 "secret": {
-                  "type": "object",
                   "properties": {
-                    "create": {
-                      "type": "boolean"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "create": {},
+                    "name": {}
                   }
                 }
               }
             },
             "pg_basebackup": {
-              "type": "object",
               "properties": {
-                "database": {
-                  "type": "string"
-                },
-                "host": {
-                  "type": "string"
-                },
+                "database": {},
+                "host": {},
                 "passwordSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "port": {
-                  "type": "integer"
-                },
+                "port": {},
                 "sslCertSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
                 "sslKeySecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "sslMode": {
-                  "type": "string"
-                },
+                "sslMode": {},
                 "sslRootCertSecret": {
-                  "type": "object",
                   "properties": {
-                    "key": {
-                      "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
-                    }
+                    "key": {},
+                    "name": {}
                   }
                 },
-                "username": {
-                  "type": "string"
-                }
+                "username": {}
               }
             }
           }
         },
-        "primary": {
-          "type": "string"
-        },
-        "promotionToken": {
-          "type": "string"
-        },
-        "self": {
-          "type": "string"
-        }
+        "primary": {},
+        "promotionToken": {},
+        "self": {}
       }
     },
-    "type": {
-      "type": "string"
-    },
     "version": {
-      "type": "object",
       "properties": {
-        "postgis": {
-          "type": "string"
-        },
-        "postgresql": {
-          "type": "string"
-        },
-        "timescaledb": {
-          "type": "string"
-        }
+        "postgis": {},
+        "postgresql": {},
+        "timescaledb": {}
       }
     }
   }

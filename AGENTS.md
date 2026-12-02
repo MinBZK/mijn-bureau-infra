@@ -36,7 +36,7 @@ Install these tools before you run commands:
 - `helm`
 - `helmfile`
 - `conftest`
-- `prettier`
+- `prettier` (3.10.1; `./scripts/format.sh` refuses other versions because their output differs)
 - `gitlint`
 - `yarn` (for docs)
 
@@ -122,6 +122,7 @@ If you run tasks from VS Code, use:
 ```bash
 ./scripts/format.sh               # Prettier over the repo; must produce no git diff afterwards
 ./scripts/lint.sh                 # gitlint + helmfile lint
+pre-commit run --all-files        # pre-commit hooks: gitleaks, YAML/JSON checks, script file modes
 ./scripts/test.sh                 # full Conftest policy matrix against tests/*.yaml
 ./scripts/policy.sh               # policy/ Rego rules against the rendered default environment
 ```
@@ -129,9 +130,11 @@ If you run tasks from VS Code, use:
 Notes:
 
 - `./scripts/test.sh` sets `MIJNBUREAU_MASTER_PASSWORD=test` internally. Rendering outside test.sh requires `MIJNBUREAU_MASTER_PASSWORD` to be set explicitly (there is no default).
+- `pre-commit run --all-files` requires `pre-commit` and the hook environments (installed on first run). `./scripts/format.sh` must run before it so Prettier and the pre-commit fixers do not fight over the same files.
 - `./scripts/policy.sh` accepts `-e` to select the environment. For secrets decryption use `./scripts/test.sh -s "$SOPS_AGE_KEY"`.
 - If you change anything under `helmfile/`, also render every environment before reporting done:
   `MIJNBUREAU_MASTER_PASSWORD=test helmfile -e demo template`, `-e production template`, and `helmfile template` (default env). CI validates these via kubeconform and Conftest on the rendered manifests.
+- If you change a chart's `values.yaml`, run `./scripts/generate_schemas.sh` and commit the regenerated `values.schema.json` files.
 
 When you change docs files:
 

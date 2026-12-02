@@ -1,832 +1,966 @@
 {
-  "$schema": "http://json-schema.org/draft-04/schema#",
-  "title": "Dictaphone helm chart values",
-  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
-    "global": {
-      "type": "object",
+    "application": {
       "properties": {
-        "imageRegistry": {
-          "type": "string"
-        },
-        "imagePullSecrets": {
-          "type": "array",
-          "items": {
-            "oneOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  }
-                }
-              }
-            ]
+        "ai": {
+          "properties": {
+            "serviceApiKey": {},
+            "serviceUrl": {},
+            "webhookApiKey": {}
           }
         },
-        "defaultStorageClass": {
-          "type": "string"
-        },
-        "security": {
-          "type": "object",
+        "audioExtractor": {
           "properties": {
-            "allowInsecureImages": {
-              "type": "boolean"
-            }
+            "transcodingToken": {},
+            "validationToken": {}
           }
         },
-        "compatibility": {
-          "type": "object",
+        "docs": {
           "properties": {
-            "openshift": {
-              "type": "object",
-              "properties": {
-                "adaptSecurityContext": {
-                  "type": "string",
-                  "enum": ["auto", "force", "disabled"]
-                }
-              }
-            }
+            "baseUrl": {},
+            "integrationEnabled": {},
+            "serverToServerApiKey": {}
+          }
+        },
+        "jwtSigningKey": {},
+        "secretKey": {},
+        "superuser": {
+          "properties": {
+            "email": {},
+            "password": {}
           }
         }
       }
-    },
-    "kubeVersion": {
-      "type": "string"
-    },
-    "nameOverride": {
-      "type": "string"
-    },
-    "fullnameOverride": {
-      "type": "string"
-    },
-    "namespaceOverride": {
-      "type": "string"
-    },
-    "commonLabels": {
-      "type": "object"
-    },
-    "commonAnnotations": {
-      "type": "object"
-    },
-    "clusterDomain": {
-      "type": "string"
-    },
-    "extraDeploy": {
-      "type": "array"
-    },
-    "diagnosticMode": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "command": {
-          "type": "array"
-        },
-        "args": {
-          "type": "array"
-        }
-      }
-    },
-    "backend": {
-      "allOf": [
-        {
-          "$ref": "#/definitions/workload"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "logoutRedirectUrl": {
-              "type": "string"
-            },
-            "secureSslRedirect": {
-              "type": "string",
-              "enum": ["true", "false"]
-            }
-          }
-        }
-      ]
-    },
-    "frontend": {
-      "$ref": "#/definitions/workload"
-    },
-    "celery": {
-      "$ref": "#/definitions/workload"
     },
     "audioExtractor": {
-      "allOf": [
-        {
-          "$ref": "#/definitions/workload"
+      "properties": {
+        "affinity": {},
+        "args": {},
+        "automountServiceAccountToken": {},
+        "command": {
+          "items": {}
         },
-        {
-          "type": "object",
+        "containerPorts": {
           "properties": {
-            "transcodingReplicaCount": {
-              "type": "integer",
-              "minimum": 0
+            "health": {}
+          }
+        },
+        "containerSecurityContext": {
+          "properties": {
+            "allowPrivilegeEscalation": {},
+            "capabilities": {
+              "properties": {
+                "drop": {
+                  "items": {}
+                }
+              }
             },
-            "validationReplicaCount": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "strategy": {
-              "type": "object"
-            },
-            "workVolume": {
-              "type": "object"
-            },
-            "envVars": {
-              "type": "object"
+            "enabled": {},
+            "privileged": {},
+            "readOnlyRootFilesystem": {},
+            "runAsGroup": {},
+            "runAsNonRoot": {},
+            "runAsUser": {},
+            "seLinuxOptions": {},
+            "seccompProfile": {
+              "properties": {}
             }
           }
-        }
-      ]
-    },
-    "s3Gateway": {
-      "allOf": [
-        {
-          "$ref": "#/definitions/workload"
         },
-        {
-          "type": "object",
+        "deploymentAnnotations": {},
+        "envVars": {
           "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
-            "rules": {
-              "type": "array"
-            },
-            "strategy": {
-              "type": "object"
-            },
-            "envVars": {
-              "type": "object"
-            },
-            "service": {
-              "type": "object",
+            "AUDIO_EXTRACTOR_JOB_TIMEOUT_SECONDS": {},
+            "AUDIO_EXTRACTOR_MAX_RUNTIME_SECONDS": {},
+            "AUDIO_EXTRACTOR_POLL_INTERVAL_SECONDS": {},
+            "AUDIO_EXTRACTOR_PROCESS_TIMEOUT_SECONDS": {},
+            "AUDIO_EXTRACTOR_SHUTDOWN_GRACE_SECONDS": {}
+          }
+        },
+        "extraEnvVars": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "hostAliases": {},
+        "image": {
+          "properties": {
+            "digest": {},
+            "pullPolicy": {},
+            "pullSecrets": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
+          }
+        },
+        "initContainers": {},
+        "lifecycleHooks": {},
+        "networkPolicy": {
+          "properties": {
+            "addExternalClientAccess": {},
+            "allowExternal": {},
+            "allowExternalEgress": {},
+            "enabled": {},
+            "extraEgress": {},
+            "extraIngress": {},
+            "ingressNSMatchLabels": {},
+            "ingressNSPodMatchLabels": {},
+            "ingressPodMatchLabels": {}
+          }
+        },
+        "nodeAffinityPreset": {
+          "properties": {
+            "key": {},
+            "values": {}
+          }
+        },
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "create": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAffinityPreset": {},
+        "podAnnotations": {},
+        "podAntiAffinityPreset": {},
+        "podLabels": {},
+        "podSecurityContext": {
+          "properties": {
+            "enabled": {},
+            "fsGroup": {},
+            "fsGroupChangePolicy": {},
+            "supplementalGroups": {},
+            "sysctls": {}
+          }
+        },
+        "priorityClassName": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "runtimeClassName": {},
+        "schedulerName": {},
+        "sidecars": {},
+        "strategy": {
+          "properties": {
+            "rollingUpdate": {
               "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "ports": {
-                  "type": "object"
-                },
-                "targetPort": {
-                  "type": "integer"
-                },
-                "annotations": {
-                  "type": "object"
-                }
+                "maxSurge": {},
+                "maxUnavailable": {}
               }
             }
           }
-        }
-      ]
-    },
-    "service": {
-      "type": "object",
-      "properties": {
-        "backend": {
-          "$ref": "#/definitions/appService"
         },
-        "frontend": {
-          "$ref": "#/definitions/appService"
-        }
-      }
-    },
-    "ingress": {
-      "$ref": "#/definitions/ingress"
-    },
-    "externalDatabase": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string"
-        },
-        "username": {
-          "type": "string"
-        },
-        "password": {
-          "type": "string"
-        },
-        "host": {
-          "type": "string"
-        },
-        "port": {
-          "type": ["integer", "string"]
-        },
-        "database": {
-          "type": "string"
-        }
-      }
-    },
-    "externalRedis": {
-      "type": "object",
-      "properties": {
-        "host": {
-          "type": "string"
-        },
-        "port": {
-          "type": ["integer", "string"]
-        },
-        "password": {
-          "type": "string"
-        }
-      }
-    },
-    "objectstore": {
-      "type": "object",
-      "properties": {
-        "endpoint": {
-          "type": "string"
-        },
-        "publicUrl": {
-          "type": "string"
-        },
-        "bucket": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "accessKey": {
-          "type": "string"
-        },
-        "secretKey": {
-          "type": "string"
+        "terminationGracePeriodSeconds": {},
+        "tolerations": {},
+        "topologySpreadConstraints": {},
+        "transcodingReplicaCount": {},
+        "validationReplicaCount": {},
+        "workVolume": {
+          "properties": {
+            "emptyDir": {
+              "properties": {
+                "sizeLimit": {}
+              }
+            }
+          }
         }
       }
     },
     "authentication": {
-      "type": "object",
       "properties": {
-        "issuer": {
-          "type": "string"
-        },
-        "authorization_endpoint": {
-          "type": "string"
-        },
-        "token_endpoint": {
-          "type": "string"
-        },
-        "introspection_endpoint": {
-          "type": "string"
-        },
-        "userinfo_endpoint": {
-          "type": "string"
-        },
-        "end_session_endpoint": {
-          "type": "string"
-        },
-        "jwks_uri": {
-          "type": "string"
-        },
+        "authorization_endpoint": {},
         "claims": {
-          "type": "object"
+          "properties": {
+            "display_name": {},
+            "family_name": {},
+            "given_name": {},
+            "username": {}
+          }
         },
         "client": {
-          "type": "object",
           "properties": {
-            "client_id": {
-              "type": "string"
-            },
-            "client_secret": {
-              "type": "string"
-            }
+            "client_id": {},
+            "client_secret": {}
           }
-        }
+        },
+        "end_session_endpoint": {},
+        "introspection_endpoint": {},
+        "issuer": {},
+        "jwks_uri": {},
+        "token_endpoint": {},
+        "userinfo_endpoint": {}
       }
     },
-    "application": {
-      "type": "object",
+    "backend": {
       "properties": {
-        "secretKey": {
-          "type": "string"
-        },
-        "jwtSigningKey": {
-          "type": "string"
-        },
-        "audioExtractor": {
-          "type": "object",
+        "affinity": {},
+        "args": {},
+        "automountServiceAccountToken": {},
+        "autoscaling": {
           "properties": {
-            "transcodingToken": {
-              "type": "string"
-            },
-            "validationToken": {
-              "type": "string"
+            "hpa": {
+              "properties": {
+                "enabled": {},
+                "maxReplicas": {},
+                "minReplicas": {},
+                "targetCPU": {},
+                "targetMemory": {}
+              }
             }
           }
         },
-        "ai": {
-          "type": "object",
+        "command": {},
+        "containerPorts": {
           "properties": {
-            "serviceUrl": {
-              "type": "string"
+            "http": {}
+          }
+        },
+        "containerSecurityContext": {
+          "properties": {
+            "allowPrivilegeEscalation": {},
+            "capabilities": {
+              "properties": {
+                "drop": {
+                  "items": {}
+                }
+              }
             },
-            "serviceApiKey": {
-              "type": "string"
-            },
-            "webhookApiKey": {
-              "type": "string"
+            "enabled": {},
+            "privileged": {},
+            "readOnlyRootFilesystem": {},
+            "runAsGroup": {},
+            "runAsNonRoot": {},
+            "runAsUser": {},
+            "seLinuxOptions": {},
+            "seccompProfile": {
+              "properties": {}
             }
           }
         },
-        "docs": {
-          "type": "object",
+        "customLivenessProbe": {},
+        "customReadinessProbe": {},
+        "customStartupProbe": {},
+        "deploymentAnnotations": {},
+        "existingConfigmap": {},
+        "extraContainerPorts": {},
+        "extraEnvVars": {},
+        "extraEnvVarsCM": {},
+        "extraEnvVarsSecret": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "hostAliases": {},
+        "image": {
           "properties": {
-            "baseUrl": {
-              "type": "string"
-            },
-            "serverToServerApiKey": {
-              "type": "string"
-            }
+            "digest": {},
+            "pullPolicy": {},
+            "pullSecrets": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
           }
         },
-        "superuser": {
-          "type": "object",
+        "initContainers": {},
+        "lifecycleHooks": {},
+        "livenessProbe": {
           "properties": {
-            "email": {
-              "type": "string"
-            },
-            "password": {
-              "type": "string"
-            }
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
           }
+        },
+        "logoutRedirectUrl": {},
+        "networkPolicy": {
+          "properties": {
+            "addExternalClientAccess": {},
+            "allowExternal": {},
+            "allowExternalEgress": {},
+            "enabled": {},
+            "extraEgress": {},
+            "extraIngress": {},
+            "ingressNSMatchLabels": {},
+            "ingressNSPodMatchLabels": {},
+            "ingressPodMatchLabels": {}
+          }
+        },
+        "nodeAffinityPreset": {
+          "properties": {
+            "key": {},
+            "values": {}
+          }
+        },
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "create": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAffinityPreset": {},
+        "podAnnotations": {},
+        "podAntiAffinityPreset": {},
+        "podLabels": {},
+        "podSecurityContext": {
+          "properties": {
+            "enabled": {},
+            "fsGroup": {},
+            "fsGroupChangePolicy": {},
+            "supplementalGroups": {},
+            "sysctls": {}
+          }
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "replicaCount": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "runtimeClassName": {},
+        "schedulerName": {},
+        "secureSslRedirect": {},
+        "sidecars": {},
+        "startupProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "terminationGracePeriodSeconds": {},
+        "tolerations": {},
+        "topologySpreadConstraints": {},
+        "updateStrategy": {
+          "properties": {}
         }
       }
     },
-    "smtp": {
-      "type": "object",
+    "celery": {
       "properties": {
-        "host": {
-          "type": "string"
-        },
-        "port": {
-          "type": ["integer", "string"]
-        },
-        "username": {
-          "type": "string"
-        },
-        "password": {
-          "type": "string"
-        },
-        "from": {
-          "type": "object",
+        "affinity": {},
+        "args": {},
+        "automountServiceAccountToken": {},
+        "autoscaling": {
           "properties": {
-            "email": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "logoImage": {
-              "type": "string"
+            "hpa": {
+              "properties": {
+                "enabled": {},
+                "maxReplicas": {},
+                "minReplicas": {},
+                "targetCPU": {},
+                "targetMemory": {}
+              }
             }
           }
         },
-        "tls": {
-          "type": "object",
+        "command": {
+          "items": {}
+        },
+        "containerPorts": {
           "properties": {
-            "enabled": {
-              "type": ["boolean", "string"]
+            "http": {}
+          }
+        },
+        "containerSecurityContext": {
+          "properties": {
+            "allowPrivilegeEscalation": {},
+            "capabilities": {
+              "properties": {
+                "drop": {
+                  "items": {}
+                }
+              }
+            },
+            "enabled": {},
+            "privileged": {},
+            "readOnlyRootFilesystem": {},
+            "runAsGroup": {},
+            "runAsNonRoot": {},
+            "runAsUser": {},
+            "seLinuxOptions": {},
+            "seccompProfile": {
+              "properties": {}
             }
           }
-        }
-      }
-    },
-    "jobs": {
-      "type": "object",
-      "properties": {
-        "ttlSecondsAfterFinished": {
-          "type": "integer"
         },
-        "backoffLimit": {
-          "type": "integer"
-        },
-        "restartPolicy": {
-          "type": "string",
-          "enum": ["Never", "OnFailure"]
-        }
-      }
-    },
-    "cronJobs": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "schedule": {
-            "type": "string"
-          },
-          "command": {
-            "type": "array"
+        "deploymentAnnotations": {},
+        "extraEnvVars": {},
+        "extraEnvVarsCM": {},
+        "extraEnvVarsSecret": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "hostAliases": {},
+        "image": {
+          "properties": {
+            "digest": {},
+            "pullPolicy": {},
+            "pullSecrets": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
           }
+        },
+        "initContainers": {},
+        "lifecycleHooks": {},
+        "networkPolicy": {
+          "properties": {
+            "addExternalClientAccess": {},
+            "allowExternal": {},
+            "allowExternalEgress": {},
+            "enabled": {},
+            "extraEgress": {},
+            "extraIngress": {},
+            "ingressNSMatchLabels": {},
+            "ingressNSPodMatchLabels": {},
+            "ingressPodMatchLabels": {}
+          }
+        },
+        "nodeAffinityPreset": {
+          "properties": {
+            "key": {},
+            "values": {}
+          }
+        },
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "create": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAffinityPreset": {},
+        "podAnnotations": {},
+        "podAntiAffinityPreset": {},
+        "podLabels": {},
+        "podSecurityContext": {
+          "properties": {
+            "enabled": {},
+            "fsGroup": {},
+            "fsGroupChangePolicy": {},
+            "supplementalGroups": {},
+            "sysctls": {}
+          }
+        },
+        "priorityClassName": {},
+        "replicaCount": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "runtimeClassName": {},
+        "schedulerName": {},
+        "sidecars": {},
+        "terminationGracePeriodSeconds": {},
+        "tolerations": {},
+        "topologySpreadConstraints": {},
+        "updateStrategy": {
+          "properties": {}
         }
       }
-    },
-    "serviceAccount": {
-      "$ref": "#/definitions/serviceAccount"
     },
     "cluster": {
-      "type": "object",
       "properties": {
-        "routingMode": {
-          "type": "string",
-          "enum": ["ingress", "gateway-api"]
+        "gateway": {
+          "properties": {
+            "name": {},
+            "namespace": {}
+          }
         },
         "ingress": {
-          "type": "object",
           "properties": {
-            "type": {
-              "type": "string",
-              "enum": ["nginx", "traefik", "none"]
-            },
-            "className": {
-              "type": "string"
-            }
+            "className": {}
           }
         },
-        "gateway": {
-          "type": "object"
-        },
+        "routingMode": {},
         "tls": {
-          "type": "object",
           "properties": {
-            "selfSigned": {
-              "type": "boolean"
-            }
+            "selfSigned": {}
           }
         }
       }
-    }
-  },
-  "definitions": {
-    "image": {
-      "type": "object",
-      "properties": {
-        "registry": {
-          "type": "string"
-        },
-        "repository": {
-          "type": "string"
-        },
-        "tag": {
-          "type": ["string", "integer"]
-        },
-        "digest": {
-          "type": "string"
-        },
-        "pullPolicy": {
-          "$ref": "#/definitions/pullPolicy"
-        },
-        "pullSecrets": {
-          "type": "array"
+    },
+    "clusterDomain": {},
+    "commonAnnotations": {},
+    "commonLabels": {},
+    "cronJobs": {
+      "items": {
+        "properties": {
+          "command": {
+            "items": {}
+          },
+          "name": {},
+          "schedule": {}
         }
       }
     },
-    "pullPolicy": {
-      "type": "string",
-      "enum": ["Always", "IfNotPresent", "Never"]
-    },
-    "resourcesPreset": {
-      "type": "string",
-      "enum": [
-        "",
-        "none",
-        "nano",
-        "micro",
-        "small",
-        "medium",
-        "large",
-        "xlarge",
-        "2xlarge"
-      ]
-    },
-    "probe": {
-      "type": "object",
+    "diagnosticMode": {
       "properties": {
-        "enabled": {
-          "type": "boolean"
+        "args": {
+          "items": {}
         },
-        "initialDelaySeconds": {
-          "type": "integer"
+        "command": {
+          "items": {}
         },
-        "periodSeconds": {
-          "type": "integer"
+        "enabled": {}
+      }
+    },
+    "externalDatabase": {
+      "properties": {
+        "database": {},
+        "host": {},
+        "password": {},
+        "port": {},
+        "username": {}
+      }
+    },
+    "externalRedis": {
+      "properties": {
+        "host": {},
+        "password": {},
+        "port": {}
+      }
+    },
+    "extraDeploy": {},
+    "frontend": {
+      "properties": {
+        "affinity": {},
+        "args": {},
+        "automountServiceAccountToken": {},
+        "autoscaling": {
+          "properties": {
+            "hpa": {
+              "properties": {
+                "enabled": {},
+                "maxReplicas": {},
+                "minReplicas": {},
+                "targetCPU": {},
+                "targetMemory": {}
+              }
+            }
+          }
         },
-        "timeoutSeconds": {
-          "type": "integer"
+        "command": {},
+        "containerPorts": {
+          "properties": {
+            "http": {}
+          }
         },
-        "failureThreshold": {
-          "type": "integer"
+        "containerSecurityContext": {
+          "properties": {
+            "allowPrivilegeEscalation": {},
+            "capabilities": {
+              "properties": {
+                "drop": {
+                  "items": {}
+                }
+              }
+            },
+            "enabled": {},
+            "privileged": {},
+            "readOnlyRootFilesystem": {},
+            "runAsGroup": {},
+            "runAsNonRoot": {},
+            "runAsUser": {},
+            "seLinuxOptions": {},
+            "seccompProfile": {
+              "properties": {}
+            }
+          }
         },
-        "successThreshold": {
-          "type": "integer"
+        "customLivenessProbe": {},
+        "customReadinessProbe": {},
+        "customStartupProbe": {},
+        "deploymentAnnotations": {},
+        "existingConfigmap": {},
+        "extraContainerPorts": {},
+        "extraEnvVars": {},
+        "extraEnvVarsCM": {},
+        "extraEnvVarsSecret": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "hostAliases": {},
+        "image": {
+          "properties": {
+            "digest": {},
+            "pullPolicy": {},
+            "pullSecrets": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
+          }
+        },
+        "initContainers": {},
+        "lifecycleHooks": {},
+        "livenessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "networkPolicy": {
+          "properties": {
+            "addExternalClientAccess": {},
+            "allowExternal": {},
+            "allowExternalEgress": {},
+            "enabled": {},
+            "extraEgress": {},
+            "extraIngress": {},
+            "ingressNSMatchLabels": {},
+            "ingressNSPodMatchLabels": {},
+            "ingressPodMatchLabels": {}
+          }
+        },
+        "nodeAffinityPreset": {
+          "properties": {
+            "key": {},
+            "values": {}
+          }
+        },
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "create": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAffinityPreset": {},
+        "podAnnotations": {},
+        "podAntiAffinityPreset": {},
+        "podLabels": {},
+        "podSecurityContext": {
+          "properties": {
+            "enabled": {},
+            "fsGroup": {},
+            "fsGroupChangePolicy": {},
+            "supplementalGroups": {},
+            "sysctls": {}
+          }
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "replicaCount": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "runtimeClassName": {},
+        "schedulerName": {},
+        "sidecars": {},
+        "startupProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "terminationGracePeriodSeconds": {},
+        "tolerations": {},
+        "topologySpreadConstraints": {},
+        "updateStrategy": {
+          "properties": {}
         }
       }
     },
-    "pdb": {
-      "type": "object",
+    "fullnameOverride": {},
+    "global": {
       "properties": {
-        "create": {
-          "type": "boolean"
+        "compatibility": {
+          "properties": {
+            "openshift": {
+              "properties": {
+                "adaptSecurityContext": {}
+              }
+            }
+          }
         },
-        "minAvailable": {
-          "type": ["null", "string", "integer"]
-        },
-        "maxUnavailable": {
-          "type": ["null", "string", "integer"]
-        }
-      }
-    },
-    "hpa": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "minReplicas": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "maxReplicas": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "targetCPU": {
-          "type": ["integer", "string"]
-        },
-        "targetMemory": {
-          "type": ["string", "integer"]
-        }
-      }
-    },
-    "networkPolicy": {
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "allowExternal": {
-          "type": "boolean"
-        },
-        "allowExternalEgress": {
-          "type": "boolean"
-        },
-        "addExternalClientAccess": {
-          "type": "boolean"
-        },
-        "ingressNSMatchLabels": {
-          "type": "object"
-        },
-        "ingressNSPodMatchLabels": {
-          "type": "object"
-        },
-        "ingressPodMatchLabels": {
-          "type": "object"
-        },
-        "extraIngress": {
-          "type": "array"
-        },
-        "extraEgress": {
-          "type": "array"
-        }
-      }
-    },
-    "serviceAccount": {
-      "type": "object",
-      "properties": {
-        "create": {
-          "type": "boolean"
-        },
-        "name": {
-          "type": "string"
-        },
-        "annotations": {
-          "type": "object"
-        },
-        "automountServiceAccountToken": {
-          "type": "boolean"
+        "defaultStorageClass": {},
+        "imagePullSecrets": {},
+        "imageRegistry": {},
+        "security": {
+          "properties": {
+            "allowInsecureImages": {}
+          }
         }
       }
     },
     "ingress": {
-      "type": "object",
       "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "pathType": {
-          "type": "string",
-          "enum": ["Prefix", "Exact", "ImplementationSpecific"]
-        },
-        "apiVersion": {
-          "type": "string"
-        },
-        "hostname": {
-          "type": "string"
-        },
-        "ingressClassName": {
-          "type": "string"
-        },
-        "annotations": {
-          "type": "object"
-        },
-        "tls": {
-          "type": "boolean"
-        },
-        "selfSigned": {
-          "type": "boolean"
-        },
-        "extraHosts": {
-          "type": "array"
-        },
-        "extraPaths": {
-          "type": "array"
-        },
-        "extraTls": {
-          "type": "array"
-        },
-        "secrets": {
-          "type": "array"
-        },
-        "extraRules": {
-          "type": "array"
-        }
+        "annotations": {},
+        "apiVersion": {},
+        "enabled": {},
+        "extraHosts": {},
+        "extraPaths": {},
+        "extraRules": {},
+        "extraTls": {},
+        "hostname": {},
+        "ingressClassName": {},
+        "pathType": {},
+        "secrets": {},
+        "selfSigned": {},
+        "tls": {}
       }
     },
-    "appService": {
-      "type": "object",
+    "jobs": {
       "properties": {
-        "type": {
-          "type": "string"
+        "backoffLimit": {},
+        "migrate": {
+          "properties": {
+            "weight": {}
+          }
         },
-        "ports": {
-          "type": "object"
+        "restartPolicy": {},
+        "superuser": {
+          "properties": {
+            "weight": {}
+          }
         },
-        "annotations": {
-          "type": "object"
-        }
+        "ttlSecondsAfterFinished": {}
       }
     },
-    "workload": {
-      "type": "object",
+    "kubeVersion": {},
+    "nameOverride": {},
+    "namespaceOverride": {},
+    "objectstore": {
       "properties": {
-        "image": {
-          "$ref": "#/definitions/image"
-        },
-        "replicaCount": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "containerPorts": {
-          "type": "object"
-        },
-        "extraContainerPorts": {
-          "type": "array"
-        },
-        "livenessProbe": {
-          "$ref": "#/definitions/probe"
-        },
-        "readinessProbe": {
-          "$ref": "#/definitions/probe"
-        },
-        "startupProbe": {
-          "$ref": "#/definitions/probe"
-        },
-        "customLivenessProbe": {
-          "type": "object"
-        },
-        "customReadinessProbe": {
-          "type": "object"
-        },
-        "customStartupProbe": {
-          "type": "object"
-        },
-        "resourcesPreset": {
-          "$ref": "#/definitions/resourcesPreset"
-        },
-        "resources": {
-          "type": "object"
-        },
-        "podSecurityContext": {
-          "type": "object"
+        "accessKey": {},
+        "bucket": {},
+        "endpoint": {},
+        "publicUrl": {},
+        "region": {},
+        "secretKey": {}
+      }
+    },
+    "s3Gateway": {
+      "properties": {
+        "affinity": {},
+        "args": {},
+        "automountServiceAccountToken": {},
+        "command": {
+          "items": {}
         },
         "containerSecurityContext": {
-          "type": "object"
-        },
-        "existingConfigmap": {
-          "type": "string"
-        },
-        "command": {
-          "type": "array"
-        },
-        "args": {
-          "type": "array"
-        },
-        "automountServiceAccountToken": {
-          "type": "boolean"
-        },
-        "hostAliases": {
-          "type": "array"
-        },
-        "deploymentAnnotations": {
-          "type": "object"
-        },
-        "podLabels": {
-          "type": "object"
-        },
-        "podAnnotations": {
-          "type": "object"
-        },
-        "podAffinityPreset": {
-          "type": "string",
-          "enum": ["", "soft", "hard"]
-        },
-        "podAntiAffinityPreset": {
-          "type": "string",
-          "enum": ["", "soft", "hard"]
-        },
-        "nodeAffinityPreset": {
-          "type": "object"
-        },
-        "affinity": {
-          "type": "object"
-        },
-        "nodeSelector": {
-          "type": "object"
-        },
-        "tolerations": {
-          "type": "array"
-        },
-        "updateStrategy": {
-          "type": "object",
           "properties": {
-            "type": {
-              "type": "string",
-              "enum": ["RollingUpdate", "Recreate"]
+            "allowPrivilegeEscalation": {},
+            "capabilities": {
+              "properties": {
+                "drop": {
+                  "items": {}
+                }
+              }
+            },
+            "enabled": {},
+            "privileged": {},
+            "readOnlyRootFilesystem": {},
+            "runAsGroup": {},
+            "runAsNonRoot": {},
+            "runAsUser": {},
+            "seLinuxOptions": {},
+            "seccompProfile": {
+              "properties": {}
             }
           }
         },
-        "priorityClassName": {
-          "type": "string"
-        },
-        "topologySpreadConstraints": {
-          "type": "array"
-        },
-        "schedulerName": {
-          "type": "string"
-        },
-        "runtimeClassName": {
-          "type": "string"
-        },
-        "terminationGracePeriodSeconds": {
-          "type": ["integer", "string"]
-        },
-        "lifecycleHooks": {
-          "type": "object"
-        },
-        "extraEnvVars": {
-          "type": "array"
-        },
-        "extraEnvVarsCM": {
-          "type": "string"
-        },
-        "extraEnvVarsSecret": {
-          "type": "string"
-        },
-        "extraVolumes": {
-          "type": "array"
-        },
-        "extraVolumeMounts": {
-          "type": "array"
-        },
-        "sidecars": {
-          "type": "array"
-        },
-        "initContainers": {
-          "type": "array"
-        },
-        "pdb": {
-          "$ref": "#/definitions/pdb"
-        },
-        "autoscaling": {
-          "type": "object",
+        "customLivenessProbe": {},
+        "customReadinessProbe": {},
+        "customStartupProbe": {},
+        "deploymentAnnotations": {},
+        "enabled": {},
+        "envVars": {
           "properties": {
-            "hpa": {
-              "$ref": "#/definitions/hpa"
-            }
+            "S3_GATEWAY_FORCE_HTTPS": {},
+            "S3_GATEWAY_MAX_CONCURRENT_REQUESTS": {},
+            "S3_GATEWAY_MAX_UPLOAD_BYTES": {},
+            "S3_GATEWAY_SHUTDOWN_GRACE_SECONDS": {},
+            "S3_GATEWAY_TIMEOUT_SECONDS": {}
+          }
+        },
+        "extraEnvVars": {},
+        "extraVolumeMounts": {},
+        "extraVolumes": {},
+        "image": {
+          "properties": {
+            "digest": {},
+            "pullPolicy": {},
+            "pullSecrets": {},
+            "registry": {},
+            "repository": {},
+            "tag": {}
+          }
+        },
+        "initContainers": {},
+        "lifecycleHooks": {},
+        "livenessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
           }
         },
         "networkPolicy": {
-          "$ref": "#/definitions/networkPolicy"
+          "properties": {
+            "addExternalClientAccess": {},
+            "allowExternal": {},
+            "allowExternalEgress": {},
+            "enabled": {},
+            "extraEgress": {},
+            "extraIngress": {},
+            "ingressNSMatchLabels": {},
+            "ingressNSPodMatchLabels": {},
+            "ingressPodMatchLabels": {}
+          }
+        },
+        "nodeAffinityPreset": {
+          "properties": {
+            "key": {},
+            "values": {}
+          }
+        },
+        "nodeSelector": {},
+        "pdb": {
+          "properties": {
+            "create": {},
+            "maxUnavailable": {},
+            "minAvailable": {}
+          }
+        },
+        "podAffinityPreset": {},
+        "podAnnotations": {},
+        "podAntiAffinityPreset": {},
+        "podLabels": {},
+        "podSecurityContext": {
+          "properties": {
+            "enabled": {},
+            "fsGroup": {},
+            "fsGroupChangePolicy": {},
+            "supplementalGroups": {},
+            "sysctls": {}
+          }
+        },
+        "priorityClassName": {},
+        "readinessProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "replicaCount": {},
+        "resources": {},
+        "resourcesPreset": {},
+        "rules": {},
+        "runtimeClassName": {},
+        "schedulerName": {},
+        "service": {
+          "properties": {
+            "annotations": {},
+            "ports": {
+              "properties": {
+                "http": {}
+              }
+            },
+            "targetPort": {}
+          }
+        },
+        "sidecars": {},
+        "startupProbe": {
+          "properties": {
+            "enabled": {},
+            "failureThreshold": {},
+            "initialDelaySeconds": {},
+            "periodSeconds": {},
+            "successThreshold": {},
+            "timeoutSeconds": {}
+          }
+        },
+        "strategy": {},
+        "terminationGracePeriodSeconds": {},
+        "tolerations": {},
+        "topologySpreadConstraints": {}
+      }
+    },
+    "service": {
+      "properties": {
+        "backend": {
+          "properties": {
+            "annotations": {},
+            "ports": {
+              "properties": {
+                "http": {}
+              }
+            }
+          }
+        },
+        "frontend": {
+          "properties": {
+            "annotations": {},
+            "ports": {
+              "properties": {
+                "http": {}
+              }
+            }
+          }
         }
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "annotations": {},
+        "automountServiceAccountToken": {},
+        "create": {},
+        "name": {}
+      }
+    },
+    "smtp": {
+      "properties": {
+        "from": {
+          "properties": {
+            "email": {},
+            "logoImage": {},
+            "name": {}
+          }
+        },
+        "host": {},
+        "password": {},
+        "port": {},
+        "tls": {
+          "properties": {
+            "enabled": {}
+          }
+        },
+        "username": {}
       }
     }
   }

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "commonAnnotations": {},
+    "commonLabels": {},
+    "containerPorts": {
+      "properties": {
+        "http": {}
+      }
+    },
+    "containerSecurityContext": {},
+    "fullnameOverride": {},
+    "global": {
+      "properties": {
+        "imagePullSecrets": {},
+        "imageRegistry": {}
+      }
+    },
+    "image": {
+      "properties": {
+        "pullPolicy": {},
+        "pullSecrets": {},
+        "registry": {},
+        "repository": {},
+        "tag": {}
+      }
+    },
+    "ingress": {
+      "properties": {
+        "annotations": {},
+        "enabled": {},
+        "extraTls": {},
+        "hostname": {},
+        "ingressClassName": {},
+        "pathType": {},
+        "selfSigned": {},
+        "tls": {}
+      }
+    },
+    "livekit": {
+      "properties": {
+        "asToken": {},
+        "fullAccessHomeservers": {},
+        "hsServerName": {},
+        "hsToken": {},
+        "key": {},
+        "livekitJwtBind": {},
+        "logLevel": {},
+        "sanityCheckIntervalSeconds": {},
+        "secret": {},
+        "url": {}
+      }
+    },
+    "nameOverride": {},
+    "namespaceOverride": {},
+    "networkPolicy": {
+      "properties": {
+        "allowExternal": {},
+        "allowExternalEgress": {},
+        "enabled": {},
+        "extraEgress": {}
+      }
+    },
+    "podSecurityContext": {},
+    "probes": {
+      "properties": {
+        "initialDelaySeconds": {},
+        "periodSeconds": {}
+      }
+    },
+    "replicaCount": {},
+    "resources": {},
+    "resourcesPreset": {},
+    "revisionHistoryLimit": {},
+    "service": {
+      "properties": {
+        "ports": {
+          "properties": {
+            "http": {}
+          }
+        }
+      }
+    },
+    "serviceAccount": {
+      "properties": {
+        "create": {},
+        "name": {}
+      }
+    }
+  }
+}
