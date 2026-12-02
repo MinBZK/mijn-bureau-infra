@@ -7,7 +7,7 @@ sidebar_position: 160
 _Where this fits: this page covers deployment. How to use it: [AI assistant (Conversations)](../user-guide/conversations.md)._
 
 MijnBureau supplies an installation of [Ollama](https://ollama.com/). Ollama is a lightweight
-framework for building and running LLMs locally. It opens an OpenAI compatiable interface for you AI LLMs.
+framework for building and running LLMs locally. It opens an OpenAI compatible interface for your AI LLMs.
 
 ## Purpose
 
@@ -30,7 +30,13 @@ You can use a bigger model if you have GPUs available. To get a list of all avai
 
 ## Implementation notes
 
-Ollama needs to be able to download the llama3.2:1b model and requires internet access to do so.
+Ollama needs to be able to download the configured model and requires internet access on port 443
+(and 80 for some registry redirects). The API is exposed on port 11434. The chart allows ingress on
+that port from other namespaces so Conversations, Messages, Docs and Bureaublad can reach the
+`ollama` Service.
+
+Models are stored on a ReadWriteOnce PersistentVolumeClaim mounted at `/home/ollama/.ollama`. The
+Deployment uses the `Recreate` strategy so a single pod owns the volume.
 
 ## Configuration
 
@@ -42,10 +48,28 @@ located in the folder `helmfile/environments/default`.
 | `application.ollama.enabled`   | Enable Ollama                        |
 | `application.ollama.namespace` | The Kubernetes namespace name        |
 | `application.ollama.model`     | AI Model to use                      |
+| `application.ollama.gpu.*`     | GPU type, count and optional MIG     |
 | `container.ollama.*`           | Container settings to overwrite      |
 | `ai.llm.*`                     | Application configuration for ollama |
 | `resource.ollama.*`            | Resource configuration               |
 | `pvc.ollama.*`                 | Storage configuration                |
+
+### GPU
+
+Ollama can use an NVIDIA or AMD GPU. Enable it per environment:
+
+```yaml
+application:
+  ollama:
+    gpu:
+      enabled: true
+      type: nvidia # or amd
+      number: 1
+```
+
+For NVIDIA MIG slices, set `application.ollama.gpu.mig.enabled: true` and map each slice to a
+count under `application.ollama.gpu.mig.devices`. The chart adds the matching GPU limits and node
+tolerations.
 
 ## Performance Requirements
 
@@ -55,7 +79,8 @@ For smooth ~5 second responses with llama3.2:1b (1.3GB model):
 
 - **CPU**: 2-4 cores (modern processors, 2GHz+)
 - **Memory**: 3-4GB RAM (1.3GB model + runtime overhead)
-- Current defaults (400m CPU request, 2Gi memory) may be insufficient for consistent 5s responses
+- The chart's Ollama presets request 2 CPU and 8Gi memory (limits 4 CPU and 12Gi) so the default
+  preset is sufficient. Override `resource.ollama.*` for larger models or workloads.
 
 ### Multiple Users (~5 simultaneous)
 

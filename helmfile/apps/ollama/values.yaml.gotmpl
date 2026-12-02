@@ -1,17 +1,55 @@
 {{- if .Values.application.ollama.enabled }}
-image:
-  repository: {{ printf "%s/%s" (coalesce .Values.container.ollama.registry .Values.container.default.registry) (.Values.container.ollama.repository) | quote }}
-  tag: {{ .Values.container.ollama.tag | quote }}
-  pullPolicy: "Always"
+{{- $imagePullSecret := coalesce .Values.container.ollama.imagePullSecret .Values.container.default.imagePullSecret }}
 
-{{- with .Values.container.default.imagePullSecret }}
-imagePullSecrets:
-  - name: {{ . | quote }}
-{{- end }}
+global:
+  security:
+    allowInsecureImages: true
+  defaultStorageClass: {{ coalesce .Values.pvc.ollama.storageClass .Values.pvc.default.storageClass | quote }}
+  {{- with $imagePullSecret }}
+  imagePullSecrets:
+    - name: {{ . | quote }}
+  {{- end }}
 
-# We need to specify the mountPath to point
-# to a directory we have access to as non-root user.
+commonLabels:
+  app.kubernetes.io/part-of: ollama
+
+clusterDomain: {{ .Values.cluster.networking.domain | default "cluster.local" | quote }}
+
 ollama:
+  image:
+    registry: {{ coalesce .Values.container.ollama.registry .Values.container.default.registry | quote }}
+    repository: {{ .Values.container.ollama.repository | quote }}
+    tag: {{ .Values.container.ollama.tag | quote }}
+    pullPolicy: Always
+  replicaCount: {{ .Values.autoscaling.horizontal.ollama.minReplicas | default 1 }}
+  resourcesPreset: {{ coalesce .Values.global.resourcesPresetPerApp.ollama .Values.global.resourcesPreset | quote }}
+  resources: {{ .Values.resource.ollama | toYaml | nindent 4 }}
+  podSecurityContext: {{ .Values.security.default.podSecurityContext | toYaml | nindent 4 }}
+  containerSecurityContext: {{ .Values.security.default.containerSecurityContext | toYaml | nindent 4 }}
+  runtimeClassName: {{ .Values.cluster.runtimeClassName | quote }}
+  pdb: {{ .Values.pdb.ollama | toYaml | nindent 4 }}
+  autoscaling:
+    hpa: {{ .Values.autoscaling.horizontal.ollama | toYaml | nindent 6 }}
+    vpa: {{ dig "autoscaling" "vertical" "ollama" dict .Values | toYaml | nindent 6 }}
+  extraEnvVars:
+    - name: HOME
+      value: "/home/ollama"
+    {{- with (dig "container" "ollama" "extraEnv" (list) .Values) }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  gpu:
+    enabled: {{ .Values.application.ollama.gpu.enabled | default false }}
+    {{- if .Values.application.ollama.gpu.enabled }}
+    type: {{ .Values.application.ollama.gpu.type | default "nvidia" | quote }}
+    number: {{ .Values.application.ollama.gpu.number | default 1 }}
+    {{- if .Values.application.ollama.gpu.mig }}
+    mig:
+      enabled: {{ .Values.application.ollama.gpu.mig.enabled | default false }}
+      {{- if .Values.application.ollama.gpu.mig.devices }}
+      devices: {{ .Values.application.ollama.gpu.mig.devices | toYaml | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    {{- end }}
   models:
     pull:
       {{- if .Values.application.ollama.model }}
@@ -25,77 +63,39 @@ ollama:
       {{- else }}
       []
       {{- end }}
-  mountPath: "/home/ollama/.ollama"
-  gpu:
-    enabled: {{ .Values.application.ollama.gpu.enabled | default false }}
-    {{- if .Values.application.ollama.gpu.enabled }}
-    type: {{ .Values.application.ollama.gpu.type | default "nvidia" | quote }}
-    number: {{ .Values.application.ollama.gpu.number | default 1 }}
-    {{- if .Values.application.ollama.gpu.mig }}
-    mig:
-      enabled: {{ .Values.application.ollama.gpu.mig.enabled | default false }}
-      {{- if .Values.application.ollama.gpu.mig.devices }}
-      devices:
-        {{- toYaml .Values.application.ollama.gpu.mig.devices | nindent 8 }}
-      {{- end }}
-    {{- end }}
-    {{- end }}
+    create: []
 
+service:
+  type: ClusterIP
+  ports:
+    http: 11434
 
-# We need to specify the environment variable HOME used by Ollama to point
-# to a directory we have access to as non-root user. This needs to be the
-# directory the .ollama file above is mounted in.
-extraEnv:
-  - name: HOME
-    value: "/home/ollama"
-  {{- with dig "container" "ollama" "extraEnv" (list) .Values }}
-  {{- toYaml . | nindent 2 }}
-  {{- end }}
-
-autoscaling:
-  enabled: {{ .Values.autoscaling.horizontal.ollama.enabled }}
-  minReplicas: {{ .Values.autoscaling.horizontal.ollama.minReplicas| quote }}
-  maxReplicas: {{ .Values.autoscaling.horizontal.ollama.maxReplicas  | quote }}
-  targetCPUUtilizationPercentage: {{ .Values.autoscaling.horizontal.ollama.targetCPU | quote }}
-  targetMemoryUtilizationPercentage: {{ .Values.autoscaling.horizontal.ollama.targetMemory | quote }}
-
-resourcesPreset: {{ coalesce .Values.global.resourcesPresetPerApp.ollama .Values.global.resourcesPreset | quote }}
-resources:
-  {{- if .Values.resource.ollama }}
-  {{- toYaml .Values.resource.ollama | nindent 2 }}
-  {{- end }}
-
-persistentVolume:
+persistence:
   enabled: true
   size: {{ coalesce .Values.pvc.ollama.size .Values.pvc.default.size | quote }}
-  accessModes: {{ coalesce .Values.pvc.ollama.accessModes .Values.pvc.default.accessModes | toYaml | nindent 4 }}
+  accessModes: {{ coalesce .Values.pvc.ollama.accessModes .Values.pvc.default.accessModes (list "ReadWriteOnce") | toYaml | nindent 4 }}
   storageClass: {{ coalesce .Values.pvc.ollama.storageClass .Values.pvc.default.storageClass | quote }}
 
-
-
-podSecurityContext: {{.Values.security.default.podSecurityContext | toYaml | nindent 2  }}
-securityContext: {{.Values.security.default.containerSecurityContext | toYaml | nindent 2  }}
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
 
 networkPolicy:
   enabled: true
   allowExternal: false
   allowExternalEgress: false
-
   extraIngress:
-    # Allow traffic from ingress controller and other apps
+    # Allow traffic from ingress controllers and apps in other namespaces.
     - ports:
         - port: 11434
           protocol: TCP
-
-  # Specific egress rules for required services only
   extraEgress:
-    # Allow HTTPS access for model downloads from external registries
+    # Allow HTTPS access for model downloads from external registries.
     - ports:
         - port: 443
           protocol: TCP
-    # Allow HTTP access for model downloads
+    # Allow HTTP access for model downloads.
     - ports:
         - port: 80
           protocol: TCP
-
 {{- end }}

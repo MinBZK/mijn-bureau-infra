@@ -1,176 +1,180 @@
----
-{{- if not .Values.knative.enabled }}
-apiVersion: apps/v1
+{{- /*
+
+SPDX-License-Identifier: EUPL-1.2
+*/}}
+
+apiVersion: {{ include "common.capabilities.deployment.apiVersion" . }}
 kind: Deployment
 metadata:
-  name: {{ include "ollama.fullname" . }}
-  namespace: {{ include "ollama.namespace" . }}
-  labels:
-    {{- include "ollama.labels" . | nindent 4 }}
-    {{- with .Values.deployment.labels }}
-    {{- toYaml . | nindent 4 }}
-    {{- end }}
+  name: {{ template "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: ollama
+  {{- if or .Values.ollama.deploymentAnnotations .Values.commonAnnotations }}
+  {{- $annotations := include "common.tplvalues.merge" (dict "values" (list .Values.ollama.deploymentAnnotations .Values.commonAnnotations) "context" .) }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" $annotations "context" $ ) | nindent 4 }}
+  {{- end }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
+  {{- if not .Values.ollama.autoscaling.hpa.enabled }}
+  replicas: {{ .Values.ollama.replicaCount }}
   {{- end }}
-  {{- if or .Values.updateStrategy.type .Values.updateStrategy.rollingUpdate }}
-  strategy: {{ .Values.updateStrategy | toYaml | nindent 4 }}
+  {{- if .Values.ollama.updateStrategy }}
+  strategy: {{- toYaml .Values.ollama.updateStrategy | nindent 4 }}
   {{- end }}
+  {{- /*
+  Keep the selector to name/instance only. The previous chart used the same
+  selector and Deployment.spec.selector is immutable on upgrade.
+  */}}
   selector:
-    matchLabels:
-      {{- include "ollama.selectorLabels" . | nindent 6 }}
+    matchLabels: {{- include "common.labels.matchLabels" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 6 }}
+  {{- $podLabels := include "common.tplvalues.merge" (dict "values" (list .Values.ollama.podLabels .Values.commonLabels) "context" .) }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
-      annotations:
-        {{- toYaml . | nindent 8 }}
+      {{- if .Values.ollama.podAnnotations }}
+      annotations: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.podAnnotations "context" $) | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "ollama.labels" . | nindent 8 }}
-        {{- with .Values.podLabels }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+      labels: {{- include "common.labels.standard" ( dict "customLabels" $podLabels "context" $ ) | nindent 8 }}
+        app.kubernetes.io/component: ollama
     spec:
-      {{- if .Values.hostIPC }}
-      hostIPC: {{ .Values.hostIPC }}
+      {{- include "ollama.imagePullSecrets" . | nindent 6 }}
+      serviceAccountName: {{ template "ollama.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.ollama.automountServiceAccountToken }}
+      {{- if .Values.ollama.hostAliases }}
+      hostAliases: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.hostAliases "context" $) | nindent 8 }}
       {{- end }}
-      {{- if .Values.hostPID }}
-      hostPID: {{ .Values.hostPID }}
+      {{- if .Values.ollama.affinity }}
+      affinity: {{- include "common.tplvalues.render" ( dict "value" .Values.ollama.affinity "context" $) | nindent 8 }}
+      {{- else }}
+      affinity:
+        podAffinity: {{- include "common.affinities.pods" (dict "type" .Values.ollama.podAffinityPreset "component" "ollama" "customLabels" $podLabels "context" $) | nindent 10 }}
+        podAntiAffinity: {{- include "common.affinities.pods" (dict "type" .Values.ollama.podAntiAffinityPreset "component" "ollama" "customLabels" $podLabels "context" $) | nindent 10 }}
+        nodeAffinity: {{- include "common.affinities.nodes" (dict "type" .Values.ollama.nodeAffinityPreset.type "key" .Values.ollama.nodeAffinityPreset.key "values" .Values.ollama.nodeAffinityPreset.values) | nindent 10 }}
       {{- end }}
-      {{- if .Values.hostNetwork }}
-      hostNetwork: {{ .Values.hostNetwork }}
+      {{- if .Values.ollama.nodeSelector }}
+      nodeSelector: {{- include "common.tplvalues.render" ( dict "value" .Values.ollama.nodeSelector "context" $) | nindent 8 }}
       {{- end }}
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets:
-        {{- toYaml . | nindent 8 }}
+      {{- if .Values.ollama.tolerations }}
+      tolerations: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.tolerations "context" .) | nindent 8 }}
+      {{- else if .Values.ollama.gpu.enabled }}
+        {{- if or (eq .Values.ollama.gpu.type "nvidia") (not .Values.ollama.gpu.type) }}
+          {{- if and .Values.ollama.gpu.mig .Values.ollama.gpu.mig.enabled }}
+      tolerations:
+            {{- range $key, $value := .Values.ollama.gpu.mig.devices }}
+        - key: nvidia.com/mig-{{ $key }}
+          operator: Exists
+          effect: NoSchedule
+            {{- end }}
+          {{- else }}
+      tolerations:
+        - key: {{ .Values.ollama.gpu.nvidiaResource | default "nvidia.com/gpu" }}
+          operator: Exists
+          effect: NoSchedule
+          {{- end }}
+        {{- end }}
       {{- end }}
-      serviceAccountName: {{ include "ollama.serviceAccountName" . }}
-      {{- if .Values.podSecurityContext.enabled }}
-      securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.podSecurityContext "context" $) | nindent 8 }}
+      {{- if .Values.ollama.priorityClassName }}
+      priorityClassName: {{ .Values.ollama.priorityClassName | quote }}
       {{- end }}
-      {{- if .Values.runtimeClassName }}
-      runtimeClassName: {{ .Values.runtimeClassName | quote }}
+      {{- if .Values.ollama.schedulerName }}
+      schedulerName: {{ .Values.ollama.schedulerName | quote }}
       {{- end }}
-      {{- with .Values.initContainers }}
+      {{- if .Values.ollama.runtimeClassName }}
+      runtimeClassName: {{ .Values.ollama.runtimeClassName | quote }}
+      {{- end }}
+      {{- if .Values.ollama.topologySpreadConstraints }}
+      topologySpreadConstraints: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.topologySpreadConstraints "context" .) | nindent 8 }}
+      {{- end }}
+      {{- if .Values.ollama.podSecurityContext.enabled }}
+      securityContext: {{- omit .Values.ollama.podSecurityContext "enabled" | toYaml | nindent 8 }}
+      {{- end }}
+      {{- if .Values.ollama.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ .Values.ollama.terminationGracePeriodSeconds }}
+      {{- end }}
+      {{- if .Values.ollama.initContainers }}
       initContainers:
-        {{- tpl (toYaml . ) $ | nindent 8 }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.ollama.initContainers "context" $) | nindent 8 }}
       {{- end }}
       containers:
-        - name: {{ .Chart.Name }}
-          {{- if .Values.securityContext.enabled }}
-          securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.securityContext "context" $) | nindent 12 }}
+        - name: ollama
+          image: {{ template "ollama.image" . }}
+          imagePullPolicy: {{ .Values.ollama.image.pullPolicy }}
+          {{- if .Values.ollama.containerSecurityContext.enabled }}
+          securityContext: {{- include "common.compatibility.renderSecurityContext" (dict "secContext" .Values.ollama.containerSecurityContext "context" $) | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag |  default (ternary (printf "%s-rocm" .Chart.AppVersion) (.Chart.AppVersion) (and (.Values.ollama.gpu.enabled) (eq .Values.ollama.gpu.type "amd"))) }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          ports:
-            - name: http
-              containerPort: {{ .Values.ollama.port }}
-              protocol: TCP
+          {{- if .Values.diagnosticMode.enabled }}
+          command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 12 }}
+          {{- else if .Values.ollama.command }}
+          command: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.command "context" $) | nindent 12 }}
+          {{- end }}
+          {{- if .Values.diagnosticMode.enabled }}
+          args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 12 }}
+          {{- else if .Values.ollama.args }}
+          args: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.args "context" $) | nindent 12 }}
+          {{- end }}
           env:
             - name: OLLAMA_HOST
-              value: "0.0.0.0:{{ .Values.ollama.port }}"
-            {{- if and .Values.ollama.gpu.enabled (or (eq .Values.ollama.gpu.type "nvidia") (not .Values.ollama.gpu.type))}}
+              value: "0.0.0.0:{{ .Values.ollama.containerPorts.http }}"
+            {{- if and .Values.ollama.gpu.enabled (or (eq .Values.ollama.gpu.type "nvidia") (not .Values.ollama.gpu.type)) }}
             - name: PATH
               value: /usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-            {{- end}}
-            {{- with .Values.extraEnv }}
-              {{- toYaml . | nindent 12 }}
             {{- end }}
+            {{- if .Values.ollama.extraEnvVars }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.ollama.extraEnvVars "context" $) | nindent 12 }}
+            {{- end }}
+          {{- if or .Values.ollama.extraEnvVarsCM .Values.ollama.extraEnvVarsSecret }}
           envFrom:
-            {{- with .Values.extraEnvFrom }}
-              {{- toYaml . | nindent 12 }}
+            {{- if .Values.ollama.extraEnvVarsCM }}
+            - configMapRef:
+                name: {{ include "common.tplvalues.render" (dict "value" .Values.ollama.extraEnvVarsCM "context" $) }}
             {{- end }}
-          args:
-          {{- with .Values.extraArgs }}
-             {{- toYaml . | nindent 12 }}
-          {{- end }}
-          {{- if .Values.resources }}
-          resources:
-            {{- $limits := default dict .Values.resources.limits }}
-            {{- if .Values.ollama.gpu.enabled }}
-          # If gpu is enabled, it can either be a NVIDIA card or a AMD card
-              {{- if or (eq .Values.ollama.gpu.type "nvidia") (not .Values.ollama.gpu.type) }}
-          # NVIDIA is assumed by default if no value is set and GPU is enabled
-          # NVIDIA cards can have mig enabled (i.e., the card is sliced into parts
-          # Therefore, the first case is no migs enabled
-                {{- if or (not .Values.ollama.gpu.mig) (not .Values.ollama.gpu.mig.enabled ) }}
-                  {{- $gpuLimit := dict (.Values.ollama.gpu.nvidiaResource | default "nvidia.com/gpu") (.Values.ollama.gpu.number | default 1) }}
-                  {{- $limits = merge $limits $gpuLimit }}
-          # Second case is mig is enabled
-                {{- else if or (.Values.ollama.gpu.mig.enabled) }}
-          # Initialize empty dictionary
-                  {{- $migDevices := dict -}}
-          # Loop over the entries in the mig devices
-                  {{- range $key, $value := .Values.ollama.gpu.mig.devices }}
-                    {{- $migKey := printf "nvidia.com/mig-%s" $key -}}
-                    {{- $migDevices = merge $migDevices (dict $migKey $value) -}}
-                  {{- end }}
-                  {{- $limits = merge $limits $migDevices}}
-                {{- end }}
-              {{- end }}
-              {{- if eq .Values.ollama.gpu.type "amd" }}
-                {{- $gpuLimit := dict "amd.com/gpu" (.Values.ollama.gpu.number | default 1) }}
-                {{- $limits = merge $limits $gpuLimit }}
-              {{- end }}
-            {{- end }}
-            {{- $ressources := deepCopy (dict "limits" $limits) | mergeOverwrite .Values.resources }}
-            {{- toYaml $ressources | nindent 12 }}
-          {{- else if ne .Values.resourcesPreset "none" }}
-          resources: {{- include "ollama.resources.preset" (dict "type" .Values.resourcesPreset) | nindent 12 }}
-          {{- end}}
-          volumeMounts:
-            - name: ollama-data
-              mountPath: {{ .Values.ollama.mountPath | default "/root/.ollama" }}
-              {{- if .Values.persistentVolume.subPath }}
-              subPath: {{ .Values.persistentVolume.subPath }}
-              {{- end }}
-          {{- range .Values.ollama.models.create }}
-            {{- if .configMapRef }}
-            - name: {{ .name }}-config-model-volume
-              mountPath: /models
+            {{- if .Values.ollama.extraEnvVarsSecret }}
+            - secretRef:
+                name: {{ include "common.tplvalues.render" (dict "value" .Values.ollama.extraEnvVarsSecret "context" $) }}
             {{- end }}
           {{- end }}
-          {{- with .Values.volumeMounts }}
-            {{- toYaml . | nindent 12 }}
+          {{- if or .Values.ollama.resources .Values.ollama.gpu.enabled }}
+          resources: {{- include "ollama.resources" . | nindent 12 }}
+          {{- else if ne .Values.ollama.resourcesPreset "none" }}
+          resources: {{- include "ollama.resources.preset" (dict "type" .Values.ollama.resourcesPreset) | nindent 12 }}
           {{- end }}
-          {{- if .Values.customLivenessProbe }}
-          livenessProbe:
-            {{- toYaml .Values.customLivenessProbe | nindent 12 }}
-          {{- else if .Values.livenessProbe.enabled }}
-          livenessProbe:
+          ports:
+            - name: http
+              containerPort: {{ .Values.ollama.containerPorts.http }}
+              protocol: TCP
+            {{- range .Values.ollama.extraContainerPorts }}
+            - name: {{ .name }}
+              containerPort: {{ .containerPort }}
+              protocol: {{ .protocol | default "TCP" }}
+            {{- end }}
+          {{- if not .Values.diagnosticMode.enabled }}
+          {{- if .Values.ollama.customLivenessProbe }}
+          livenessProbe: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.customLivenessProbe "context" $) | nindent 12 }}
+          {{- else if .Values.ollama.livenessProbe.enabled }}
+          livenessProbe: {{- include "common.tplvalues.render" (dict "value" (omit .Values.ollama.livenessProbe "enabled") "context" $) | nindent 12 }}
             httpGet:
-              path: {{ .Values.livenessProbe.path }}
+              path: /
               port: http
-            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
-            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
-            successThreshold: {{ .Values.livenessProbe.successThreshold }}
-            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.customReadinessProbe }}
-          readinessProbe:
-            {{- toYaml .Values.customReadinessProbe | nindent 12 }}
-          {{- else if .Values.readinessProbe.enabled }}
-          readinessProbe:
+          {{- if .Values.ollama.customReadinessProbe }}
+          readinessProbe: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.customReadinessProbe "context" $) | nindent 12 }}
+          {{- else if .Values.ollama.readinessProbe.enabled }}
+          readinessProbe: {{- include "common.tplvalues.render" (dict "value" (omit .Values.ollama.readinessProbe "enabled") "context" $) | nindent 12 }}
             httpGet:
-              path: {{ .Values.readinessProbe.path }}
+              path: /
               port: http
-            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
-            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
-            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
-            successThreshold: {{ .Values.readinessProbe.successThreshold }}
-            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
           {{- end }}
-          {{- if .Values.customStartupProbe }}
-          startupProbe:
-            {{- toYaml .Values.customStartupProbe | nindent 12 }}
+          {{- if .Values.ollama.customStartupProbe }}
+          startupProbe: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.customStartupProbe "context" $) | nindent 12 }}
+          {{- else if .Values.ollama.startupProbe.enabled }}
+          startupProbe: {{- include "common.tplvalues.render" (dict "value" (omit .Values.ollama.startupProbe "enabled") "context" $) | nindent 12 }}
+            httpGet:
+              path: /
+              port: http
           {{- end }}
-          {{- with .Values.lifecycle}}
-          lifecycle:
-            {{- toYaml . | nindent 12 }}
-          {{- else }}
-          {{- if or .Values.ollama.models.pull .Values.ollama.models.run .Values.ollama.models.create }}
+          {{- end }}
+          {{- if .Values.ollama.lifecycleHooks }}
+          lifecycle: {{- include "common.tplvalues.render" (dict "value" .Values.ollama.lifecycleHooks "context" $) | nindent 12 }}
+          {{- else if or .Values.ollama.models.pull .Values.ollama.models.run .Values.ollama.models.create }}
           lifecycle:
             postStart:
               exec:
@@ -184,7 +188,7 @@ spec:
 
                     {{- if .Values.ollama.models.pull }}
                     {{- range .Values.ollama.models.pull }}
-                    /bin/ollama pull {{ternary "--insecure" "" $.Values.ollama.insecure | toString }} {{ . }}
+                    /bin/ollama pull {{ ternary "--insecure" "" $.Values.ollama.insecure }} {{ . }}
                     {{- end }}
                     {{- end }}
 
@@ -194,7 +198,7 @@ spec:
                     cat <<EOF > {{ include "ollama.modelsMountPath" $ }}/{{ .name }}
                     {{- .template | nindent 20 }}
                     EOF
-                    /bin/ollama create {{ .name }} -f {{ include "ollama.modelsMountPath" . }}/{{ .name }}
+                    /bin/ollama create {{ .name }} -f {{ include "ollama.modelsMountPath" $ }}/{{ .name }}
                     {{- end }}
                     {{- if .configMapRef }}
                     /bin/ollama create {{ .name }} -f /models/{{ .name }}
@@ -208,15 +212,37 @@ spec:
                     {{- end }}
                     {{- end }}
           {{- end }}
-          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
+              {{- if .Values.persistence.subPath }}
+              subPath: {{ .Values.persistence.subPath }}
+              {{- end }}
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            {{- range .Values.ollama.models.create }}
+              {{- if .configMapRef }}
+            - name: {{ .name }}-config-model-volume
+              mountPath: /models
+              {{- end }}
+            {{- end }}
+            {{- if .Values.ollama.extraVolumeMounts }}
+            {{- include "common.tplvalues.render" (dict "value" .Values.ollama.extraVolumeMounts "context" $) | nindent 12 }}
+            {{- end }}
+        {{- if .Values.ollama.sidecars }}
+        {{- include "common.tplvalues.render" ( dict "value" .Values.ollama.sidecars "context" $) | nindent 8 }}
+        {{- end }}
       volumes:
-        - name: ollama-data
-          {{- if .Values.persistentVolume.enabled }}
+        - name: empty-dir
+          emptyDir: {}
+        - name: data
+        {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
-            claimName: {{ .Values.persistentVolume.existingClaim |  default (printf "%s" (include "ollama.fullname" .)) }}
-          {{- else }}
-          emptyDir: { }
-          {{- end }}
+            claimName: {{ default (include "common.names.fullname" .) .Values.persistence.existingClaim }}
+        {{- else }}
+          emptyDir: {}
+        {{- end }}
         {{- range .Values.ollama.models.create }}
           {{- if .configMapRef }}
         - name: {{ .name }}-config-model-volume
@@ -227,42 +253,6 @@ spec:
                 path: {{ .name }}
           {{- end }}
         {{- end }}
-        {{- with .Values.volumes }}
-          {{- toYaml . | nindent 8 }}
+        {{- if .Values.ollama.extraVolumes }}
+        {{- include "common.tplvalues.render" (dict "value" .Values.ollama.extraVolumes "context" $) | nindent 8 }}
         {{- end }}
-      {{- with .Values.nodeSelector }}
-      nodeSelector:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.affinity }}
-      affinity:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- with .Values.topologySpreadConstraints }}
-      topologySpreadConstraints:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
-      {{- if or .Values.ollama.gpu.enabled .Values.tolerations }}
-      tolerations:
-        {{- if and .Values.ollama.gpu.enabled (and
-              ( or (eq .Values.ollama.gpu.type "nvidia") (not .Values.ollama.gpu.type))
-              ( or (not .Values.ollama.gpu.mig) (not .Values.ollama.gpu.mig.enabled))
-            ) }}
-        - key: "{{(.Values.ollama.gpu.nvidiaResource | default "nvidia.com/gpu")}}"
-          operator: Exists
-          effect: NoSchedule
-          {{- else if and .Values.ollama.gpu.enabled (and
-              ( or (eq .Values.ollama.gpu.type "nvidia") (not .Values.ollama.gpu.type))
-              (( .Values.ollama.gpu.mig.enabled))
-            ) }}
-            {{- range $key, $value := .Values.ollama.gpu.mig.devices }}
-        - key: nvidia.com/mig-{{ $key }}
-          operator: Exists
-          effect: NoSchedule
-            {{- end }}
-        {{- end }}
-        {{- with .Values.tolerations }}
-          {{- toYaml . | nindent 8 }}
-        {{- end }}
-      {{- end }}
-{{- end }}
