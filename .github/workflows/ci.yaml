@@ -44,13 +44,13 @@ jobs:
 
       - name: Install helm
         run: |
-          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
       - name: Install helmfile
         run: |
           cd /tmp/
-          wget https://github.com/helmfile/helmfile/releases/download/v1.1.2/helmfile_1.1.2_linux_amd64.tar.gz
-          tar -xzf helmfile_1.1.2_linux_amd64.tar.gz
+          wget https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz
+          tar -xzf helmfile_1.8.6_linux_amd64.tar.gz
           sudo mv helmfile /usr/local/bin/helmfile
 
       - name: Initilize helmfile dependecies
@@ -75,13 +75,13 @@ jobs:
 
       - name: Install helm
         run: |
-          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
       - name: Install helmfile
         run: |
           cd /tmp/
-          wget https://github.com/helmfile/helmfile/releases/download/v1.1.2/helmfile_1.1.2_linux_amd64.tar.gz
-          tar -xzf helmfile_1.1.2_linux_amd64.tar.gz
+          wget https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz
+          tar -xzf helmfile_1.8.6_linux_amd64.tar.gz
           sudo mv helmfile /usr/local/bin/helmfile
 
       - name: Initilize helmfile dependecies
@@ -120,8 +120,8 @@ jobs:
 
       - name: Install conftest
         run: |
-          wget https://github.com/open-policy-agent/conftest/releases/download/v0.61.2/conftest_0.61.2_linux_amd64.deb
-          sudo dpkg -i conftest_0.61.2_linux_amd64.deb
+          wget https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.deb
+          sudo dpkg -i conftest_0.71.1_Linux_x86_64.deb
 
       - name: Run conftest against rendered manifests
         run: |
@@ -137,13 +137,13 @@ jobs:
 
       - name: Install helm
         run: |
-          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
       - name: Install helmfile
         run: |
           cd /tmp/
-          wget https://github.com/helmfile/helmfile/releases/download/v1.1.2/helmfile_1.1.2_linux_amd64.tar.gz
-          tar -xzf helmfile_1.1.2_linux_amd64.tar.gz
+          wget https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz
+          tar -xzf helmfile_1.8.6_linux_amd64.tar.gz
           sudo mv helmfile /usr/local/bin/helmfile
 
       - name: Initilize helmfile dependecies
@@ -152,8 +152,8 @@ jobs:
 
       - name: Install conftest
         run: |
-          wget https://github.com/open-policy-agent/conftest/releases/download/v0.61.2/conftest_0.61.2_linux_amd64.deb
-          sudo dpkg -i conftest_0.61.2_linux_amd64.deb
+          wget https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.deb
+          sudo dpkg -i conftest_0.71.1_Linux_x86_64.deb
 
       - name: Run setup tests in demo environment
         run: |
@@ -215,7 +215,7 @@ jobs:
 
       - name: Install kubeconform
         run: |
-          wget https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz -O /tmp/kubeconform.tar.gz
+          wget https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz -O /tmp/kubeconform.tar.gz
           tar -xzf /tmp/kubeconform.tar.gz -C /tmp/
           mv /tmp/kubeconform /usr/local/bin/kubeconform
           chmod +x /usr/local/bin/kubeconform
@@ -265,6 +265,11 @@ jobs:
             ### Failed Jobs:
             ${{ needs.lint-commit-messages.result == 'failure' && '❌ Commit Message Linting' || '' }}
             ${{ needs.check-format-rules.result == 'failure' && '❌ Format & Pre-commit Checks' || '' }}
+            ${{ needs.lint-helmfile.result == 'failure' && '❌ Helmfile Lint' || '' }}
+            ${{ needs.render-helmfile.result == 'failure' && '❌ Helmfile Rendering' || '' }}
+            ${{ needs.verify-policies.result == 'failure' && '❌ Conftest Policies' || '' }}
+            ${{ needs.check-kubernetes-conformance.result == 'failure' && '❌ Kubernetes Conformance' || '' }}
+            ${{ needs.test-values.result == 'failure' && '❌ Test Values' || '' }}
 
             ### Quick Actions:
             - 🔍 [View Pipeline Details](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})

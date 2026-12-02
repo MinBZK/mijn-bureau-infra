@@ -15,16 +15,17 @@ MASTER_PASSWORD="${3:?Usage: $0 <domain> <email> <master-password>}"
 mkdir -p /etc/mijnbureau
 echo "${DOMAIN}" > /etc/mijnbureau/domain
 
-HELMFILE_V=1.1.7
+# Helm 4 requires helmfile >= 1.2.0; keep this in sync with CI.
+HELMFILE_V=1.8.6
 
 echo "==> [1/5] Installing k3s, Helm, Helmfile"
 curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--write-kubeconfig-mode 644" sh -
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
-curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 curl -fsSL "https://github.com/helmfile/helmfile/releases/download/v${HELMFILE_V}/helmfile_${HELMFILE_V}_linux_amd64.tar.gz" \
   | tar -xz -C /usr/local/bin helmfile
-helm plugin install https://github.com/databus23/helm-diff
+helm plugin install --verify=false https://github.com/databus23/helm-diff
 
 echo "==> [2/5] Installing cert-manager and ClusterIssuer"
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.16.2/cert-manager.yaml

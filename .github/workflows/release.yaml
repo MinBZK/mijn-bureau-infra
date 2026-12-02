@@ -27,13 +27,13 @@ jobs:
 
       - name: Install helm
         run: |
-          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
       - name: Install helmfile
         run: |
           cd /tmp/
-          wget https://github.com/helmfile/helmfile/releases/download/v1.1.2/helmfile_1.1.2_linux_amd64.tar.gz
-          tar -xzf helmfile_1.1.2_linux_amd64.tar.gz
+          wget https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz
+          tar -xzf helmfile_1.8.6_linux_amd64.tar.gz
           sudo mv helmfile /usr/local/bin/helmfile
 
       - name: Install helmfile dependencies
