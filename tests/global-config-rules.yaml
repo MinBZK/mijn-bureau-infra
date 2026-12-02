@@ -8,6 +8,7 @@ global:
   resourcesPresetPerApp:
     collabora: "xlarge"
     elementweb: "xlarge"
+    ketesa: "xlarge"
     keycloak: "xlarge"
     ollama: "xlarge"
     synapse: "xlarge"
