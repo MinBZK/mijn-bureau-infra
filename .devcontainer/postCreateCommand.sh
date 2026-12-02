@@ -31,19 +31,19 @@ sudo apt-get -y install python3-pip
 pip3 install pre-commit gitlint requests
 
 # install helm
-wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
 # install helmfile
-wget -O helmfile.tar.gz https://github.com/helmfile/helmfile/releases/download/v1.0.0/helmfile_1.0.0_${SYSTEM}_${ARCH}.tar.gz
+wget -O helmfile.tar.gz https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_${SYSTEM}_${ARCH}.tar.gz
 tar -xzf helmfile.tar.gz
 sudo mv helmfile /usr/local/bin
 
-# install helm plugins
-helm plugin install https://github.com/jkroepke/helm-secrets
-helm plugin install https://github.com/databus23/helm-diff
-helm plugin install https://github.com/aslafy-z/helm-git
-helm plugin install https://github.com/hypnoglow/helm-s3
-helm plugin install https://github.com/losisin/helm-values-schema-json.git
+# install helm plugins (Helm 4 requires --verify=false for unverified plugin sources)
+helm plugin install --verify=false https://github.com/jkroepke/helm-secrets
+helm plugin install --verify=false https://github.com/databus23/helm-diff
+helm plugin install --verify=false https://github.com/aslafy-z/helm-git
+helm plugin install --verify=false https://github.com/hypnoglow/helm-s3
+helm plugin install --verify=false https://github.com/losisin/helm-values-schema-json.git
 
 # install conftest
 LATEST_VERSION=$(wget -O - "https://api.github.com/repos/open-policy-agent/conftest/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/' | cut -c 2-)
@@ -70,7 +70,7 @@ sudo mv sops-v3.10.2.${SYSTEM}.${ARCH} /usr/local/bin/sops
 sudo chmod +x /usr/local/bin/sops
 
 # kubeconform
-wget -O kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-${SYSTEM}-${ARCH}.tar.gz
+wget -O kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-${SYSTEM}-${ARCH}.tar.gz
 tar -xzf kubeconform.tar.gz
 sudo mv kubeconform /usr/local/bin/kubeconform
 sudo chmod +x /usr/local/bin/kubeconform
