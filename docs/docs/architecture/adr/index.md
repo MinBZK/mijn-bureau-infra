@@ -21,6 +21,7 @@ both stay in the repository.
 | [ADR-MB-015](./adr-mb-015.md) | PostgreSQL through CloudNativePG      |
 | [ADR-MB-021](./adr-mb-021.md) | Environment model                     |
 | [ADR-MB-027](./adr-mb-027.md) | SeaweedFS as the bundled object store |
+| [ADR-MB-028](./adr-mb-028.md) | Operator dependency criteria          |
 
 ## Architecture and integration
 

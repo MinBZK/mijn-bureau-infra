@@ -52,4 +52,5 @@ architecture, and the technical architecture.
 | Why is everything denied by default on the network?         | [ADR-MB-017](./adr/adr-mb-017.md) |
 | How are environments modelled?                              | [ADR-MB-021](./adr/adr-mb-021.md) |
 | Why is SeaweedFS the bundled object store?                  | [ADR-MB-027](./adr/adr-mb-027.md) |
+| Which Kubernetes operators may we depend on?                | [ADR-MB-028](./adr/adr-mb-028.md) |
 | Why digest/signature checks on images?                      | [ADR-MB-019](./adr/adr-mb-019.md) |

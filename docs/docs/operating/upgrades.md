@@ -17,6 +17,10 @@ and how to get back if a release misbehaves.
 | Values in `helmfile/environments/`                       | You                        | Configuration changes          |
 | Operator versions (CNPG, ESO, cert-manager, Gateway API) | You, or your platform team | Cluster-wide behaviour         |
 
+An operator is a cluster-wide dependency rather than an application setting. The
+requirements an operator must meet before MijnBureau integrates it are in
+[ADR-MB-028](../architecture/adr/adr-mb-028.md).
+
 The release tarball documents exactly which images a version deploys, including
 digests and known CVEs. Check `containers.md` before upgrading, especially when a
 release jumps several minor versions.
