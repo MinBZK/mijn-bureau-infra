@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registry-pass
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: registry-pass
+  template:
+    metadata:
+      labels:
+        app: registry-pass
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/example/app:1.0.0

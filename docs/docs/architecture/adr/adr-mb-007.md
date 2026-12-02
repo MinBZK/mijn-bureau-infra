@@ -45,3 +45,29 @@ We will use **Conftest** for Kubernetes manifest policy testing, with policies w
 - ❌ **Community Size**: Smaller community compared to Kyverno, fewer examples available
 - ❌ **Documentation**: Less comprehensive documentation and tutorials
 - ❌ **Runtime Enforcement**: No built-in runtime policy enforcement (validation only)
+
+## Update: openDesk Kyverno policies
+
+The openDesk deployment repository ships a `.kyverno/policies` set. We
+reviewed it and ported the policies that add value here to Rego instead of
+running Kyverno as an admission controller, keeping this decision intact:
+
+- `pod-security-restricted` -> `policy/pod-security.rego` (seccomp profile,
+  dropped capabilities, host ports) plus the existing checks in
+  `policy/containers.rego` and `policy/hardening.rego`
+- `require-hardened-securitycontext` -> `policy/hardening.rego`
+  (read-only root filesystem, non-root group)
+- `require-health-and-liveness-check` -> `policy/probes.rego`
+- `require-requests-limits` -> `policy/resources.rego`
+- `template-image-registries` -> `policy/registry.rego` (explicit registry
+  and registry allowlist)
+
+Not ported because the existing rules are stricter or the policy is
+openDesk-specific: `disallow-default-serviceaccount`, `disallow-latest-tag`,
+`require-tag-and-digest`, `require-imagepullpolicy`, and the `template-*`
+policies that assert openDesk Helmfile placeholders (`kyverno`,
+`kyverno-test`, `42`) rather than real workload properties.
+
+New rules start at `warn` where the current charts do not comply yet and are
+promoted to `deny` in a separate change. See
+[the policy matrix](../../security/policies.md) for the full overview.

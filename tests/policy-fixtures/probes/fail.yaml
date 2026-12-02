@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: probes-fail
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: probes-fail
+  template:
+    metadata:
+      labels:
+        app: probes-fail
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/nginx:1.27.0
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080

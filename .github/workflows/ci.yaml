@@ -136,6 +136,9 @@ jobs:
           conftest test /tmp/manifest/demo --output=github --parser yaml --quiet
           conftest test /tmp/manifest/default --output=github --parser yaml --quiet
 
+      - name: Run policy fixture tests
+        run: ./scripts/policy-tests.sh
+
   test-values:
     runs-on: ubuntu-latest
     timeout-minutes: 60

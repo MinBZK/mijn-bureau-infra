@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pod-security-fail
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: pod-security-fail
+  template:
+    metadata:
+      labels:
+        app: pod-security-fail
+    spec:
+      containers:
+        - name: app
+          image: docker.io/library/nginx:1.27.0
+          ports:
+            - containerPort: 80
+              hostPort: 8080

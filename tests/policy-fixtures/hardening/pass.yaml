@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hardening-pass
+  namespace: default
+spec:
+  selector:
+    matchLabels:
+      app: hardening-pass
+  template:
+    metadata:
+      labels:
+        app: hardening-pass
+    spec:
+      securityContext:
+        runAsGroup: 1001
+      containers:
+        - name: app
+          image: docker.io/library/nginx:1.27.0
+          securityContext:
+            readOnlyRootFilesystem: true

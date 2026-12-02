@@ -1,7 +1,7 @@
 image:
-  repository: python
+  repository: docker.io/library/python
   tag: 3.13-slim
-  pullPolicy: IfNotPresent
+  pullPolicy: Always
 
 replicaCount: 1
 
