@@ -1,23 +1,22 @@
 {{- /*
+
 SPDX-License-Identifier: EUPL-1.2
 */}}
 
-{{- if eq .Values.cluster.routingMode "gateway-api" }}
+{{- if and (eq .Values.cluster.routingMode "gateway-api") .Values.ingress.enabled }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: {{ include "ollama.fullname" . }}
-  namespace: {{ .Release.Namespace | quote }}
-  labels:
-    app.kubernetes.io/name: {{ include "ollama.name" . }}
-    app.kubernetes.io/instance: {{ .Release.Name }}
+  name: {{ template "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
     app.kubernetes.io/component: ollama
   {{- include "common.httproute.annotations" . | nindent 2 }}
 spec:
   parentRefs:
     {{- include "common.httproute.parentRef" .Values.cluster.gateway | nindent 4 }}
   hostnames:
-    - {{ (first .Values.ingress.hosts).host | quote }}
+    - {{ .Values.ingress.hostname | quote }}
   rules:
     - matches:
         - path:
@@ -26,6 +25,6 @@ spec:
       filters:
         {{- include "common.httproute.hstsFilter" . | nindent 8 }}
       backendRefs:
-        - name: {{ include "ollama.fullname" . }}
-          port: {{ .Values.service.port }}
+        - name: {{ include "common.names.fullname" . }}
+          port: {{ .Values.service.ports.http }}
 {{- end }}

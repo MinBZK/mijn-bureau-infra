@@ -1,80 +1,65 @@
+{{- /*
+
+SPDX-License-Identifier: EUPL-1.2
+*/}}
+
 {{- if .Values.networkPolicy.enabled }}
-apiVersion: networking.k8s.io/v1
+apiVersion: {{ include "common.capabilities.networkPolicy.apiVersion" . }}
 kind: NetworkPolicy
 metadata:
-  name: {{ include "ollama.fullname" . }}
-  namespace: {{ include "ollama.namespace" . }}
-  labels:
-    {{- include "ollama.labels" . | nindent 4 }}
-  {{- with .Values.networkPolicy.annotations }}
-  annotations:
-    {{- toYaml . | nindent 4 }}
+  name: {{ template "common.names.fullname" . }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: ollama
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
   {{- end }}
 spec:
+  {{- $podLabels := include "common.tplvalues.merge" ( dict "values" ( list .Values.ollama.podLabels .Values.commonLabels ) "context" . ) }}
   podSelector:
-    matchLabels:
-      {{- include "ollama.selectorLabels" . | nindent 6 }}
+    matchLabels: {{- include "common.labels.matchLabels" ( dict "customLabels" $podLabels "context" $ ) | nindent 6 }}
+      app.kubernetes.io/component: ollama
   policyTypes:
     - Ingress
     - Egress
-  {{- if .Values.networkPolicy.allowExternalEgress }}
   egress:
+    {{- if .Values.networkPolicy.allowExternalEgress }}
     - {}
-  {{- else }}
-  egress:
+    {{- else }}
     {{- include "common.networkPolicy.dnsEgress" (dict "context" $) | nindent 4 }}
-    # Allow HTTPS access for model downloads and registry access
-    - ports:
-        - port: 443
-          protocol: TCP
-        - port: 80
-          protocol: TCP
     {{- if .Values.networkPolicy.extraEgress }}
-    {{- toYaml .Values.networkPolicy.extraEgress | nindent 4 }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.networkPolicy.extraEgress "context" $ ) | nindent 4 }}
     {{- end }}
-  {{- end }}
+    {{- end }}
   ingress:
-    # Allow access to Ollama service port
     - ports:
-        - port: {{ .Values.ollama.port | default 11434 }}
-          protocol: TCP
+        - port: {{ .Values.ollama.containerPorts.http }}
+        {{- range .Values.ollama.extraContainerPorts }}
+        - port: {{ .containerPort }}
+        {{- end }}
       {{- if not .Values.networkPolicy.allowExternal }}
       from:
-        # Allow access from pods with the same labels (self-access)
         - podSelector:
-            matchLabels:
-              {{- include "ollama.selectorLabels" . | nindent 14 }}
+            matchLabels: {{- include "common.labels.matchLabels" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 14 }}
         {{- if .Values.networkPolicy.addExternalClientAccess }}
-        # Allow access from pods with client label
         - podSelector:
             matchLabels:
-              {{ include "ollama.fullname" . }}-client: "true"
+              {{ template "common.names.fullname" . }}-client: "true"
         {{- end }}
         {{- if .Values.networkPolicy.ingressPodMatchLabels }}
-        # Allow access from pods with custom match labels
         - podSelector:
-            matchLabels:
-              {{- range $key, $value := .Values.networkPolicy.ingressPodMatchLabels }}
-              {{ $key | quote }}: {{ $value | quote }}
-              {{- end }}
+            matchLabels: {{- include "common.tplvalues.render" (dict "value" .Values.networkPolicy.ingressPodMatchLabels "context" $ ) | nindent 14 }}
         {{- end }}
         {{- if .Values.networkPolicy.ingressNSMatchLabels }}
-        # Allow access from specific namespaces
         - namespaceSelector:
-            matchLabels:
-              {{- range $key, $value := .Values.networkPolicy.ingressNSMatchLabels }}
-              {{ $key | quote }}: {{ $value | quote }}
-              {{- end }}
+            matchLabels: {{- include "common.tplvalues.render" (dict "value" .Values.networkPolicy.ingressNSMatchLabels "context" $ ) | nindent 14 }}
           {{- if .Values.networkPolicy.ingressNSPodMatchLabels }}
           podSelector:
-            matchLabels:
-              {{- range $key, $value := .Values.networkPolicy.ingressNSPodMatchLabels }}
-              {{ $key | quote }}: {{ $value | quote }}
-              {{- end }}
+            matchLabels: {{- include "common.tplvalues.render" (dict "value" .Values.networkPolicy.ingressNSPodMatchLabels "context" $ ) | nindent 14 }}
           {{- end }}
         {{- end }}
       {{- end }}
     {{- if .Values.networkPolicy.extraIngress }}
-    {{- toYaml .Values.networkPolicy.extraIngress | nindent 4 }}
+    {{- include "common.tplvalues.render" ( dict "value" .Values.networkPolicy.extraIngress "context" $ ) | nindent 4 }}
     {{- end }}
 {{- end }}

@@ -1,476 +1,662 @@
-# Default values for ollama-helm.
-# This is a YAML-formatted file.
-# Declare variables to be passed into your templates.
+#
+# SPDX-License-Identifier: EUPL-1.2
 
-# -- Number of replicas
-replicaCount: 1
+## @section Global parameters
 
-# Knative configuration
-knative:
-  # -- Enable Knative integration
-  enabled: false
-  # -- Knative service container concurrency
-  containerConcurrency: 0
-  # -- Knative service timeout seconds
-  timeoutSeconds: 300
-  # -- Knative service response start timeout seconds
-  responseStartTimeoutSeconds: 300
-  # -- Knative service idle timeout seconds
-  idleTimeoutSeconds: 300
-  # -- Knative service annotations
-  annotations: {}
+## Global Docker image parameters
+## Please, note that this will override the image parameters, including dependencies, configured to use the global value
+## @param global.imageRegistry Global Docker Image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+##
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  ## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+  ##
+  defaultStorageClass: ""
+  ## Security parameters
+  ## @param global.security.allowInsecureImages Allows skipping image verification
+  ##
+  security:
+    allowInsecureImages: false
+  ## Compatibility adaptations for Kubernetes platforms
+  ##
+  compatibility:
+    ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC: remove runAsUser, runAsGroup and fsGroup and let the platform use its allowed default IDs. Possible values: auto, force, disabled
+    ##
+    openshift:
+      adaptSecurityContext: auto
+    ## @param global.compatibility.omitEmptySeLinuxOptions If set to true, removes the seLinuxOptions from the securityContexts when it is set to an empty object
+    ##
+    omitEmptySeLinuxOptions: false
 
-# Docker image
-image:
-  # -- Docker image registry
-  repository: ollama/ollama
+## @section Common parameters
 
-  # -- Docker pull policy
-  pullPolicy: Always
-
-  # -- Docker image tag, overrides the image tag whose default is the chart appVersion.
-  tag: "0.30.8"
-
-# -- Docker registry secret names as an array
-imagePullSecrets: []
-
-# -- String to partially override template  (will maintain the release name)
+## @param kubeVersion Override Kubernetes version reported by .Capabilities
+##
+kubeVersion: ""
+## @param apiVersions Override Kubernetes API versions reported by .Capabilities
+##
+apiVersions: []
+## @param nameOverride String to partially override common.names.name
+##
 nameOverride: ""
-
-# -- String to fully override template
+## @param fullnameOverride String to fully override common.names.fullname
+##
 fullnameOverride: ""
-
-# -- String to fully override namespace
+## @param namespaceOverride String to fully override common.names.namespace
+##
 namespaceOverride: ""
+## @param commonLabels Labels to add to all deployed objects
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param clusterDomain Kubernetes cluster domain name
+##
+clusterDomain: cluster.local
+## @param extraDeploy Array of extra objects to deploy with the release
+##
+extraDeploy: []
+## Diagnostic mode
+## @param diagnosticMode.enabled Enable diagnostic mode (all probes will be disabled and the command will be overridden)
+## @param diagnosticMode.command Command to override all containers in the chart release
+## @param diagnosticMode.args Args to override all containers in the chart release
+##
+diagnosticMode:
+  enabled: false
+  command:
+    - sleep
+  args:
+    - infinity
 
-# Ollama parameters
+## @section Ollama parameters
+##
+
+## Ollama server parameters
+##
 ollama:
-  # Port Ollama is listening on
-  port: 11434
-
-  gpu:
-    # -- Enable GPU integration
+  ## Bitnami Ollama image
+  ## ref: https://hub.docker.com/r/ollama/ollama/tags/
+  ## @param ollama.image.registry [default: REGISTRY_NAME] Ollama image registry
+  ## @param ollama.image.repository [default: REPOSITORY_NAME/ollama] Ollama image repository
+  ## @skip ollama.image.tag Ollama image tag (immutable tags are recommended)
+  ## @param ollama.image.digest Ollama image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag image tag (immutable tags are recommended)
+  ## @param ollama.image.pullPolicy Ollama image pull policy
+  ## @param ollama.image.pullSecrets Ollama image pull secrets
+  ##
+  image:
+    registry: docker.io
+    repository: ollama/ollama
+    tag: ""
+    digest: ""
+    ## Specify a imagePullPolicy
+    ## ref: https://kubernetes.io/docs/concepts/containers/images/#pre-pulled-images
+    ##
+    pullPolicy: IfNotPresent
+    ## Optionally specify an array of imagePullSecrets (secrets must be manually created in the namespace)
+    ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/
+    ## e.g:
+    ## pullSecrets:
+    ##   - myRegistryKeySecretName
+    ##
+    pullSecrets: []
+  ## @param ollama.replicaCount Number of Ollama replicas to deploy
+  ##
+  replicaCount: 1
+  ## @param ollama.containerPorts.http Ollama HTTP container port
+  ##
+  containerPorts:
+    http: 11434
+  ## @param ollama.extraContainerPorts Optionally specify extra list of additional ports for Ollama containers
+  ## e.g:
+  ## extraContainerPorts:
+  ##   - name: myservice
+  ##     containerPort: 9090
+  ##
+  extraContainerPorts: []
+  ## Configure extra options for Ollama containers' liveness and readiness probes
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
+  ## @param ollama.livenessProbe.enabled Enable livenessProbe on Ollama containers
+  ## @param ollama.livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+  ## @param ollama.livenessProbe.periodSeconds Period seconds for livenessProbe
+  ## @param ollama.livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+  ## @param ollama.livenessProbe.failureThreshold Failure threshold for livenessProbe
+  ## @param ollama.livenessProbe.successThreshold Success threshold for livenessProbe
+  ##
+  livenessProbe:
+    enabled: true
+    initialDelaySeconds: 60
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+    successThreshold: 1
+  ## @param ollama.readinessProbe.enabled Enable readinessProbe on Ollama containers
+  ## @param ollama.readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+  ## @param ollama.readinessProbe.periodSeconds Period seconds for readinessProbe
+  ## @param ollama.readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+  ## @param ollama.readinessProbe.failureThreshold Failure threshold for readinessProbe
+  ## @param ollama.readinessProbe.successThreshold Success threshold for readinessProbe
+  ##
+  readinessProbe:
+    enabled: true
+    initialDelaySeconds: 30
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 6
+    successThreshold: 1
+  ## @param ollama.startupProbe.enabled Enable startupProbe on Ollama containers
+  ## @param ollama.startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+  ## @param ollama.startupProbe.periodSeconds Period seconds for startupProbe
+  ## @param ollama.startupProbe.timeoutSeconds Timeout seconds for startupProbe
+  ## @param ollama.startupProbe.failureThreshold Failure threshold for startupProbe
+  ## @param ollama.startupProbe.successThreshold Success threshold for startupProbe
+  ##
+  startupProbe:
     enabled: false
-
-    # -- GPU type: 'nvidia' or 'amd'
-    # If 'ollama.gpu.enabled', default value is nvidia
-    # If set to 'amd', this will add 'rocm' suffix to image tag if 'image.tag' is not override
-    # This is due cause AMD and CPU/CUDA are different images
-    type: "nvidia"
-
-    # -- Specify the number of GPU
-    # If you use MIG section below then this parameter is ignored
-    number: 1
-
-    # -- only for nvidia cards; change to (example) 'nvidia.com/mig-1g.10gb' to use MIG slice
-    nvidiaResource: "nvidia.com/gpu"
-    # nvidiaResource: "nvidia.com/mig-1g.10gb" # example
-    # If you want to use more than one NVIDIA MIG you can use the following syntax (then nvidiaResource is ignored and only the configuration in the following MIG section is used)
-
-    mig:
-      # -- Enable multiple mig devices
-      # If enabled you will have to specify the mig devices
-      # If enabled is set to false this section is ignored
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 30
+    successThreshold: 1
+  ## @param ollama.customLivenessProbe Custom livenessProbe that overrides the default one
+  ##
+  customLivenessProbe: {}
+  ## @param ollama.customReadinessProbe Custom readinessProbe that overrides the default one
+  ##
+  customReadinessProbe: {}
+  ## @param ollama.customStartupProbe Custom startupProbe that overrides the default one
+  ##
+  customStartupProbe: {}
+  ## Ollama resource requests and limits
+  ## ref: http://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
+  ## @param ollama.resourcesPreset Set Ollama container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). This is ignored if ollama.resources is set (ollama.resources is recommended for production).
+  ## Ollama needs a minimum of roughly 2 CPU and 8 GiB of memory for the default model.
+  ##
+  resourcesPreset: "nano"
+  ## @param ollama.resources Set Ollama container requests and limits for different resources like CPU or memory (essential for production workloads)
+  ## Example:
+  ## resources:
+  ##   requests:
+  ##     cpu: 2
+  ##     memory: 512Mi
+  ##   limits:
+  ##     cpu: 3
+  ##     memory: 1024Mi
+  ##
+  resources: {}
+  ## Configure Pods Security Context
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-pod
+  ## @param ollama.podSecurityContext.enabled Enable Ollama pods' Security Context
+  ## @param ollama.podSecurityContext.fsGroupChangePolicy Set filesystem group change policy for Ollama pods
+  ## @param ollama.podSecurityContext.sysctls Set kernel settings using the sysctl interface for Ollama pods
+  ## @param ollama.podSecurityContext.supplementalGroups Set filesystem extra groups for Ollama pods
+  ## @param ollama.podSecurityContext.fsGroup Set fsGroup in Ollama pods' Security Context
+  ##
+  podSecurityContext:
+    enabled: true
+    fsGroupChangePolicy: Always
+    sysctls: []
+    supplementalGroups: []
+    fsGroup: 1001
+  ## Configure Container Security Context
+  ## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container
+  ## @param ollama.containerSecurityContext.enabled Enabled Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in Ollama container
+  ## @param ollama.containerSecurityContext.runAsUser Set runAsUser in Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.runAsGroup Set runAsGroup in Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.runAsNonRoot Set runAsNonRoot in Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.readOnlyRootFilesystem Set readOnlyRootFilesystem in Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.privileged Set privileged in Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.allowPrivilegeEscalation Set allowPrivilegeEscalation in Ollama container' Security Context
+  ## @param ollama.containerSecurityContext.capabilities.drop List of capabilities to be dropped in Ollama container
+  ## @param ollama.containerSecurityContext.seccompProfile.type Set seccomp profile in Ollama container' Security Context
+  ##
+  containerSecurityContext:
+    enabled: true
+    seLinuxOptions: {}
+    runAsUser: 1001
+    runAsGroup: 1001
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    privileged: false
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: "RuntimeDefault"
+  ## @param ollama.command Override default Ollama container command (useful when using custom images)
+  ##
+  command: []
+  ## @param ollama.args Override default Ollama container args (useful when using custom images)
+  ##
+  args: []
+  ## @param ollama.automountServiceAccountToken Mount Service Account token in Ollama pods
+  ##
+  automountServiceAccountToken: false
+  ## @param ollama.hostAliases Ollama pods host aliases
+  ## https://kubernetes.io/docs/concepts/services-networking/add-entries-to-pod-etc-hosts-with-host-aliases/
+  ##
+  hostAliases: []
+  ## @param ollama.deploymentAnnotations Annotations for Ollama deployment
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+  ##
+  deploymentAnnotations: {}
+  ## @param ollama.podLabels Extra labels for Ollama pods
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  ##
+  podLabels: {}
+  ## @param ollama.podAnnotations Annotations for Ollama pods
+  ## ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
+  ##
+  podAnnotations: {}
+  ## @param ollama.podAffinityPreset Pod affinity preset. Ignored if ollama.affinity is set. Allowed values: soft or hard
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+  ##
+  podAffinityPreset: ""
+  ## @param ollama.podAntiAffinityPreset Pod anti-affinity preset. Ignored if ollama.affinity is set. Allowed values: soft or hard
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#inter-pod-affinity-and-anti-affinity
+  ##
+  podAntiAffinityPreset: soft
+  ## Node ollama.affinity preset
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity
+  ##
+  nodeAffinityPreset:
+    ## @param ollama.nodeAffinityPreset.type Node affinity preset type. Ignored if ollama.affinity is set. Allowed values: soft or hard
+    ##
+    type: ""
+    ## @param ollama.nodeAffinityPreset.key Node label key to match. Ignored if ollama.affinity is set
+    ##
+    key: ""
+    ## @param ollama.nodeAffinityPreset.values Node label values to match. Ignored if ollama.affinity is set
+    ##
+    values: []
+  ## @param ollama.affinity Affinity for Ollama pods assignment
+  ## ref: https://kubernetes.io/docs/concepts/configuration/assign-pod-node/#affinity-and-anti-affinity
+  ## NOTE: ollama.podAffinityPreset, ollama.podAntiAffinityPreset, and ollama.nodeAffinityPreset will be ignored when it's set
+  ##
+  affinity: {}
+  ## @param ollama.nodeSelector Node labels for Ollama pods assignment
+  ## ref: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
+  ##
+  nodeSelector: {}
+  ## @param ollama.tolerations Tolerations for Ollama pods assignment
+  ## ref: https://kubernetes.io/docs/concepts/configuration/taint-and-toleration/
+  ##
+  tolerations: []
+  ## @param ollama.updateStrategy.type Ollama deployment strategy type
+  ## ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+  ## Use Recreate when the models volume is a ReadWriteOnce PVC.
+  ##
+  updateStrategy:
+    type: Recreate
+  ## @param ollama.priorityClassName Ollama pods' priorityClassName
+  ##
+  priorityClassName: ""
+  ## @param ollama.topologySpreadConstraints Topology Spread Constraints for Ollama pod assignment spread across your cluster among failure-domains
+  ## Ref: https://kubernetes.io/docs/concepts/workloads/pods/pod-topology-spread-constraints/#spread-constraints-for-pods
+  ##
+  topologySpreadConstraints: []
+  ## @param ollama.schedulerName Name of the k8s scheduler (other than default) for Ollama pods
+  ## ref: https://kubernetes.io/docs/tasks/administer-cluster/configure-multiple-schedulers/
+  ##
+  schedulerName: ""
+  ## @param ollama.runtimeClassName Name of the runtime class name for Ollama pods
+  ## ref: https://kubernetes.io/docs/concepts/containers/runtime-class/#usage
+  ##
+  runtimeClassName: ""
+  ## @param ollama.terminationGracePeriodSeconds Seconds Ollama pods need to terminate gracefully
+  ## ref: https://kubernetes.io/docs/concepts/workloads/pods/pod/#termination-of-pods
+  ##
+  terminationGracePeriodSeconds: ""
+  ## @param ollama.lifecycleHooks for Ollama containers to automate configuration before or after startup
+  ## When empty, the chart pulls and runs the models configured under ollama.models at container start.
+  ##
+  lifecycleHooks: {}
+  ## @param ollama.extraEnvVars Array with extra environment variables to add to Ollama containers
+  ## e.g:
+  ## extraEnvVars:
+  ##   - name: FOO
+  ##     value: "bar"
+  ##
+  extraEnvVars: []
+  ## @param ollama.extraEnvVarsCM Name of existing ConfigMap containing extra env vars for Ollama containers
+  ##
+  extraEnvVarsCM: ""
+  ## @param ollama.extraEnvVarsSecret Name of existing Secret containing extra env vars for Ollama containers
+  ##
+  extraEnvVarsSecret: ""
+  ## @param ollama.extraVolumes Optionally specify extra list of additional volumes for the Ollama pods
+  ##
+  extraVolumes: []
+  ## @param ollama.extraVolumeMounts Optionally specify extra list of additional volumeMounts for the Ollama containers
+  ##
+  extraVolumeMounts: []
+  ## @param ollama.sidecars Add additional sidecar containers to the Ollama pods
+  ## e.g:
+  ## sidecars:
+  ##   - name: your-image-name
+  ##     image: your-image
+  ##     imagePullPolicy: Always
+  ##     ports:
+  ##       - name: portname
+  ##         containerPort: 1234
+  ##
+  sidecars: []
+  ## @param ollama.initContainers Add additional init containers to the Ollama pods
+  ## ref: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
+  ## e.g:
+  ## initContainers:
+  ##  - name: your-image-name
+  ##    image: your-image
+  ##    imagePullPolicy: Always
+  ##    command: ['sh', '-c', 'echo "hello world"']
+  ##
+  initContainers: []
+  ## Pod Disruption Budget configuration
+  ## ref: https://kubernetes.io/docs/tasks/run-application/configure-pdb
+  ## @param ollama.pdb.create Enable/disable a Pod Disruption Budget creation
+  ## @param ollama.pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+  ## @param ollama.pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to 1 if both ollama.pdb.minAvailable and ollama.pdb.maxUnavailable are empty.
+  ##
+  pdb:
+    create: false
+    minAvailable: ""
+    maxUnavailable: ""
+  ## Autoscaling configuration
+  ## ref: https://kubernetes.io/docs/concepts/workloads/autoscaling/
+  ##
+  autoscaling:
+    ## @param ollama.autoscaling.vpa.enabled Enable VPA for Ollama pods
+    ## @param ollama.autoscaling.vpa.annotations Annotations for VPA resource
+    ## @param ollama.autoscaling.vpa.controlledResources VPA List of resources that the vertical pod autoscaler can control. Defaults to cpu and memory
+    ## @param ollama.autoscaling.vpa.maxAllowed VPA Max allowed resources for the pod
+    ## @param ollama.autoscaling.vpa.minAllowed VPA Min allowed resources for the pod
+    ## @param ollama.autoscaling.vpa.updatePolicy.updateMode Autoscaling update policy. Possible values are Off, Initial, Recreate, and Auto.
+    ##
+    vpa:
       enabled: false
-
-      # -- Specify the mig devices and the corresponding number
+      annotations: {}
+      controlledResources: []
+      maxAllowed: {}
+      minAllowed: {}
+      updatePolicy:
+        updateMode: Recreate
+    ## @param ollama.autoscaling.hpa.enabled Enable HPA for Ollama pods
+    ## @param ollama.autoscaling.hpa.minReplicas Minimum number of replicas
+    ## @param ollama.autoscaling.hpa.maxReplicas Maximum number of replicas
+    ## @param ollama.autoscaling.hpa.targetCPU Target CPU utilization percentage
+    ## @param ollama.autoscaling.hpa.targetMemory Target Memory utilization percentage
+    ##
+    hpa:
+      enabled: false
+      minReplicas: 1
+      maxReplicas: 3
+      targetCPU: 75
+      targetMemory: ""
+  ## Ollama GPU configuration
+  ## @param ollama.gpu.enabled Enable GPU integration
+  ## @param ollama.gpu.type GPU type: nvidia or amd
+  ## @param ollama.gpu.number Number of GPUs to request. Ignored when ollama.gpu.mig.enabled is true
+  ## @param ollama.gpu.nvidiaResource NVIDIA resource name, for example nvidia.com/gpu or a MIG slice such as nvidia.com/mig-1g.10gb
+  ##
+  gpu:
+    enabled: false
+    type: "nvidia"
+    number: 1
+    nvidiaResource: "nvidia.com/gpu"
+    ## MIG configuration, only for NVIDIA cards
+    ## @param ollama.gpu.mig.enabled Enable multiple MIG devices
+    ## @param ollama.gpu.mig.devices MIG devices and the number of each to request
+    ##
+    mig:
+      enabled: false
       devices: {}
-        #        1g.10gb: 1
-        #        3g.40gb: 1
-
+  ## Models to manage at container start
+  ## @param ollama.models.pull List of models to pull at container startup
+  ## @param ollama.models.run List of models to load in memory at container startup
+  ## @param ollama.models.create List of models to create at container startup
+  ## @param ollama.insecure Add the insecure flag when pulling models at container startup
+  ##
   models:
-    # -- List of models to pull at container startup
-    # The more you add, the longer the container will take to start if models are not present
-    # pull:
-    #  - llama2
-    #  - mistral
     pull: []
-
-    # -- List of models to load in memory at container startup
-    # run:
-    #  - llama2
-    #  - mistral
     run: []
-
-    # -- List of models to create at container startup, there are two options
-    # 1. Create a raw model
-    # 2. Load a model from configMaps, configMaps must be created before and are loaded as volume in "/models" directory.
-    # create:
-    #  - name: llama3.1-ctx32768
-    #    configMapRef: my-configmap
-    #    configMapKeyRef: configmap-key
-    #  - name: llama3.1-ctx32768
-    #    template: |
-    #      FROM llama3.1
-    #      PARAMETER num_ctx 32768
     create: []
-
-  # -- Add insecure flag for pulling at container startup
   insecure: false
 
-  # -- Override ollama-data volume mount path, default: "/root/.ollama"
-  mountPath: ""
+## @section Traffic Exposure Parameters
+##
 
-# Service account
-# ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
-serviceAccount:
-  # -- Specifies whether a service account should be created
-  create: true
-
-  # -- Automatically mount a ServiceAccount's API credentials?
-  automount: true
-
-  # -- Annotations to add to the service account
-  annotations: {}
-
-  # -- The name of the service account to use.
-  # If not set and create is true, a name is generated using the fullname template
-  name: ""
-
-# -- Map of annotations to add to the pods
-podAnnotations: {}
-
-# -- Map of labels to add to the pods
-podLabels: {}
-
-# -- Pod Security Context
-podSecurityContext:
-  enabled: false
-  runAsNonRoot: true
-  # fsGroup: 2000
-
-# -- Container Security Context
-securityContext:
-  enabled: false
-
-  # capabilities:
-  #  drop:
-  #   - ALL
-  # readOnlyRootFilesystem: true
-  # runAsNonRoot: true
-  # runAsUser: 1000
-
-# -- Specify runtime class
-runtimeClassName: ""
-
-# Configure Service
+## Ollama service parameters
+##
 service:
-  # -- Service type
+  ## @param service.type Ollama service type
+  ##
   type: ClusterIP
-
-  # -- Service port
-  port: 11434
-
-  # -- Service node port when service type is 'NodePort'
-  nodePort: 31434
-
-  # -- Load Balancer IP address
-  loadBalancerIP:
-
-  # -- Annotations to add to the service
+  ## @param service.ports.http Ollama service HTTP port
+  ##
+  ports:
+    http: 11434
+  ## Node ports to expose
+  ## @param service.nodePorts.http Node port for HTTP
+  ## NOTE: choose port between <30000-32767>
+  ##
+  nodePorts:
+    http: ""
+  ## @param service.clusterIP Ollama service Cluster IP
+  ## e.g.:
+  ## clusterIP: None
+  ##
+  clusterIP: ""
+  ## @param service.loadBalancerIP Ollama service Load Balancer IP
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/service/#type-loadbalancer
+  ##
+  loadBalancerIP: ""
+  ## @param service.loadBalancerSourceRanges Ollama service Load Balancer sources
+  ## ref: https://kubernetes.io/docs/tasks/access-application-cluster/configure-cloud-provider-firewall/#restrict-access-for-loadbalancer-service
+  ## e.g:
+  ## loadBalancerSourceRanges:
+  ##   - 10.10.10.0/24
+  ##
+  loadBalancerSourceRanges: []
+  ## @param service.externalTrafficPolicy Ollama service external traffic policy
+  ## ref http://kubernetes.io/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip
+  ##
+  externalTrafficPolicy: Cluster
+  ## @param service.annotations Additional custom annotations for Ollama service
+  ##
   annotations: {}
+  ## @param service.extraPorts Extra ports to expose in Ollama service (normally used with the sidecars value)
+  ##
+  extraPorts: []
+  ## @param service.sessionAffinity Control where client requests go, to the same pod or round-robin
+  ## Values: ClientIP or None
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/service/
+  ##
+  sessionAffinity: None
+  ## @param service.sessionAffinityConfig Additional settings for the sessionAffinity
+  ## sessionAffinityConfig:
+  ##   clientIP:
+  ##     timeoutSeconds: 300
+  ##
+  sessionAffinityConfig: {}
 
-  # -- Labels to add to the service
-  labels: {}
+## Network Policies
+## Ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+##
+networkPolicy:
+  ## @param networkPolicy.enabled Specifies whether a NetworkPolicy should be created
+  ##
+  enabled: true
+  ## @param networkPolicy.allowExternal Don't require server label for connections
+  ##
+  allowExternal: true
+  ## @param networkPolicy.allowExternalEgress Allow the pod to access any range of port and all destinations.
+  ##
+  allowExternalEgress: true
+  ## @param networkPolicy.addExternalClientAccess Allow access from pods with client label set to "true". Ignored if networkPolicy.allowExternal is true.
+  ##
+  addExternalClientAccess: true
+  ## @param networkPolicy.extraIngress [array] Add extra ingress rules to the NetworkPolicy
+  ## e.g:
+  ## extraIngress:
+  ##   - ports:
+  ##       - port: 1234
+  ##     from:
+  ##       - podSelector:
+  ##           matchLabels:
+  ##             role: frontend
+  ##
+  extraIngress: []
+  ## @param networkPolicy.extraEgress [array] Add extra egress rules to the NetworkPolicy (ignored if allowExternalEgress=true)
+  ## e.g:
+  ## extraEgress:
+  ##   - ports:
+  ##       - port: 1234
+  ##     to:
+  ##       - podSelector:
+  ##           matchLabels:
+  ##             role: frontend
+  ##
+  extraEgress: []
+  ## @param networkPolicy.ingressPodMatchLabels [object] Labels to match to allow traffic from other pods. Ignored if networkPolicy.allowExternal is true.
+  ## e.g:
+  ## ingressPodMatchLabels:
+  ##   my-client: "true"
+  #
+  ingressPodMatchLabels: {}
+  ## @param networkPolicy.ingressNSMatchLabels [object] Labels to match to allow traffic from other namespaces. Ignored if networkPolicy.allowExternal is true.
+  ## @param networkPolicy.ingressNSPodMatchLabels [object] Pod labels to match to allow traffic from other namespaces. Ignored if networkPolicy.allowExternal is true.
+  ##
+  ingressNSMatchLabels: {}
+  ingressNSPodMatchLabels: {}
 
-# Configure Deployment
-deployment:
-  # -- Labels to add to the deployment
-  labels: {}
-
-# Configure the ingress resource that allows you to access the
+## Ollama ingress parameters
+## ref: http://kubernetes.io/docs/concepts/services-networking/ingress/
+##
 ingress:
-  # -- Enable ingress controller resource
+  ## @param ingress.enabled Enable ingress record generation for Ollama
+  ##
   enabled: false
-
-  # -- IngressClass that will be used to implement the Ingress (Kubernetes 1.18+)
-  className: ""
-
-  # -- Additional annotations for the Ingress resource.
+  ## @param ingress.pathType Ingress path type
+  ##
+  pathType: ImplementationSpecific
+  ## @param ingress.apiVersion Force Ingress API version (automatically detected if not set)
+  ##
+  apiVersion: ""
+  ## @param ingress.hostname Default host for the ingress record
+  ##
+  hostname: ollama.local
+  ## @param ingress.ingressClassName IngressClass that will be used to implement the Ingress (Kubernetes 1.18+)
+  ##
+  ingressClassName: ""
+  ## @param ingress.path Default path for the ingress record
+  ##
+  path: /
+  ## @param ingress.annotations Additional annotations for the Ingress resource. To enable certificate autogeneration, place here your cert-manager annotations.
+  ##
   annotations: {}
-    # kubernetes.io/ingress.class: traefik
-    # kubernetes.io/ingress.class: nginx
-    # kubernetes.io/tls-acme: "true"
+  ## @param ingress.tls Enable TLS configuration for the host defined at ingress.hostname parameter
+  ##
+  tls: false
+  ## @param ingress.selfSigned Create a TLS secret for this ingress record using self-signed certificates generated by Helm
+  ##
+  selfSigned: false
+  ## @param ingress.extraHosts An array with additional hostname(s) to be covered with the ingress record
+  ## e.g:
+  ## extraHosts:
+  ##   - name: ollama.local
+  ##     path: /
+  ##
+  extraHosts: []
+  ## @param ingress.extraPaths An array with additional arbitrary paths that may need to be added to the ingress under the main host
+  ## e.g:
+  ## extraPaths:
+  ## - path: /*
+  ##   backend:
+  ##     serviceName: ssl-redirect
+  ##     servicePort: use-annotation
+  ##
+  extraPaths: []
+  ## @param ingress.extraTls TLS configuration for additional hostname(s) to be covered with this ingress record
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/ingress/#tls
+  ##
+  extraTls: []
+  ## @param ingress.secrets Custom TLS certificates as secrets
+  ## NOTE: 'key' and 'certificate' are expected in PEM format
+  ##
+  secrets: []
+  ## @param ingress.extraRules Additional rules to be covered with this ingress record
+  ## ref: https://kubernetes.io/docs/concepts/services-networking/ingress/#ingress-rules
+  ##
+  extraRules: []
 
-  # The list of hostnames to be covered with this ingress record.
-  hosts:
-    - host: ollama.local
-      paths:
-        - path: /
-          pathType: Prefix
+## @section Persistence Parameters
+##
 
-  # --  The tls configuration for hostnames to be covered with this ingress record.
-  tls: []
-  #  - secretName: chart-example-tls
-  #    hosts:
-  #      - chart-example.local
-
-# Configure resource requests and limits
-# ref: http://kubernetes.io/docs/user-guide/compute-resources/
-resourcesPreset: "nano"
-resources:
-
-  # -- Pod requests
-  requests: {}
-    # Memory request
-    # memory: 4096Mi
-
-    # CPU request
-    # cpu: 2000m
-
-  # -- Pod limit
-  limits: {}
-    # Memory limit
-    # memory: 8192Mi
-
-    # CPU limit
-    # cpu: 4000m
-
-# Configure extra options for liveness probe
-# ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
-livenessProbe:
-  # -- Enable livenessProbe
+## Enable persistence using Persistent Volume Claims
+## ref: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+##
+persistence:
+  ## @param persistence.enabled Enable persistence using Persistent Volume Claims
+  ##
   enabled: true
-
-  # -- Request path for livenessProbe
-  path: /
-
-  # -- Initial delay seconds for livenessProbe
-  initialDelaySeconds: 60
-
-  # -- Period seconds for livenessProbe
-  periodSeconds: 10
-
-  # -- Timeout seconds for livenessProbe
-  timeoutSeconds: 5
-
-  # -- Failure threshold for livenessProbe
-  failureThreshold: 6
-
-  # -- Success threshold for livenessProbe
-  successThreshold: 1
-
-# Configure extra options for readiness probe
-# ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/#configure-probes
-readinessProbe:
-  # -- Enable readinessProbe
-  enabled: true
-
-  # -- Request path for readinessProbe
-  path: /
-
-  # -- Initial delay seconds for readinessProbe
-  initialDelaySeconds: 30
-
-  # -- Period seconds for readinessProbe
-  periodSeconds: 5
-
-  # -- Timeout seconds for readinessProbe
-  timeoutSeconds: 3
-
-  # -- Failure threshold for readinessProbe
-  failureThreshold: 6
-
-  # -- Success threshold for readinessProbe
-  successThreshold: 1
-
-# -- Custom livenessProbe that overrides the default one
-customLivenessProbe: {}
-
-# -- Custom readinessProbe that overrides the default one
-customReadinessProbe: {}
-
-# -- Custom startupProbe that overrides the default one
-customStartupProbe: {}
-
-# Configure autoscaling
-autoscaling:
-  # -- Enable autoscaling
-  enabled: false
-
-  # -- Number of minimum replicas
-  minReplicas: 1
-
-  # -- Number of maximum replicas
-  maxReplicas: 100
-
-  # -- CPU usage to target replica
-  targetCPUUtilizationPercentage: 80
-
-  # -- targetMemoryUtilizationPercentage: 80
-
-# -- Additional volumes on the output Deployment definition.
-volumes: []
-# -- - name: foo
-#   secret:
-#     secretName: mysecret
-#     optional: false
-
-# -- Additional volumeMounts on the output Deployment definition.
-volumeMounts: []
-# -- - name: foo
-#   mountPath: "/etc/foo"
-#   readOnly: true
-
-# -- Additional arguments on the output Deployment definition.
-extraArgs: []
-
-# -- Additional environments variables on the output Deployment definition.
-# For extra OLLAMA env, please refer to https://github.com/ollama/ollama/blob/main/envconfig/config.go
-extraEnv: []
-#  - name: OLLAMA_DEBUG
-#    value: "1"
-
-# -- Additionl environment variables from external sources (like ConfigMap)
-extraEnvFrom: []
-#  - configMapRef:
-#      name: my-env-configmap
-
-# Enable persistence using Persistent Volume Claims
-# ref: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
-persistentVolume:
-  # -- Enable persistence using PVC
-  enabled: false
-
-  # -- Ollama server data Persistent Volume access modes
-  # Must match those of existing PV or dynamic provisioner
-  # Ref: http://kubernetes.io/docs/user-guide/persistent-volumes/
+  ## @param persistence.mountPath Path to mount the volume at. Ollama stores its models here.
+  ##
+  mountPath: /home/ollama/.ollama
+  ## @param persistence.subPath The subdirectory of the volume to mount to, useful in dev environments and one PV for multiple services
+  ##
+  subPath: ""
+  ## @param persistence.storageClass Storage class of backing PVC
+  ## If defined, storageClassName: <storageClass>
+  ## If set to "-", storageClassName: "", which disables dynamic provisioning
+  ## If undefined (the default) or set to null, no storageClassName spec is
+  ##   set, choosing the default provisioner.
+  ##
+  storageClass: ""
+  ## @param persistence.annotations Persistent Volume Claim annotations
+  ##
+  annotations: {}
+  ## @param persistence.accessModes Persistent Volume Access Modes
+  ##
   accessModes:
     - ReadWriteOnce
-
-  # -- Ollama server data Persistent Volume annotations
-  annotations: {}
-
-  # -- If you'd like to bring your own PVC for persisting Ollama state, pass the name of the
-  # created + ready PVC here. If set, this Chart will not create the default PVC.
-  # Requires server.persistentVolume.enabled: true
+  ## @param persistence.size Size of data volume
+  ##
+  size: 15Gi
+  ## @param persistence.dataSource Custom PVC data source
+  ##
+  dataSource: {}
+  ## @param persistence.existingClaim The name of an existing PVC to use for persistence
+  ##
   existingClaim: ""
+  ## @param persistence.selector Selector to match an existing Persistent Volume for Ollama data PVC
+  ## If set, the PVC can't have a PV dynamically provisioned for it
+  ## E.g.
+  ## selector:
+  ##   matchLabels:
+  ##     app: my-app
+  ##
+  selector: {}
 
-  # -- Ollama server data Persistent Volume size
-  size: 30Gi
+## @section Other Parameters
+##
 
-  # -- Ollama server data Persistent Volume Storage Class
-  # If defined, storageClassName: <storageClass>
-  # If set to "-", storageClassName: "", which disables dynamic provisioning
-  # If undefined (the default) or set to null, no storageClassName spec is
-  # set, choosing the default provisioner.  (gp2 on AWS, standard on
-  # GKE, AWS & OpenStack)
-  storageClass: ""
-
-  # -- Ollama server data Persistent Volume Binding Mode
-  # If defined, volumeMode: <volumeMode>
-  # If empty (the default) or set to null, no volumeBindingMode spec is
-  # set, choosing the default mode.
-  volumeMode: ""
-
-  # -- Subdirectory of Ollama server data Persistent Volume to mount
-  # Useful if the volume's root directory is not empty
-  subPath: ""
-
-  # -- Pre-existing PV to attach this claim to
-  # Useful if a CSI auto-provisions a PV for you and you want to always
-  # reference the PV moving forward
-  volumeName: ""
-
-# -- Node labels for pod assignment.
-nodeSelector: {}
-
-# -- Tolerations for pod assignment
-tolerations: []
-
-# -- Affinity for pod assignment
-affinity: {}
-
-# -- Lifecycle for pod assignment (override ollama.models startup pull/run)
-lifecycle: {}
-
-# How to replace existing pods
-updateStrategy:
-  # -- Deployment strategy can be "Recreate" or "RollingUpdate". Default is Recreate
-  type: "Recreate"
-
-# -- Topology Spread Constraints for pod assignment
-topologySpreadConstraints: {}
-
-# -- Init containers to add to the pod
-initContainers: []
-# - name: startup-tool
-#   image: alpine:3
-#   command: [sh, -c]
-#   args:
-#     - echo init
-
-# -- Use the host’s ipc namespace.
-hostIPC: false
-
-# -- Use the host’s pid namespace
-hostPID: false
-
-# -- Use the host's network namespace.
-hostNetwork: false
-
-# -- Extra K8s manifests to deploy
-extraObjects: []
-#  - apiVersion: v1
-#    kind: PersistentVolume
-#    metadata:
-#      name: aws-efs
-#    data:
-#      key: "value"
-#  - apiVersion: scheduling.k8s.io/v1
-#    kind: PriorityClass
-#    metadata:
-#      name: high-priority
-#    value: 1000000
-#    globalDefault: false
-#    description: "This priority class should be used for XYZ service pods only."
-
-# -- Test connection pods
-tests:
-  enabled: false
-  # -- Labels to add to the tests
-  labels: {}
-
-# Network Policy configuration
-# ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
-networkPolicy:
-  # -- Specifies whether a NetworkPolicy should be created
-  enabled: false
-  # -- Don't require server label for connections
-  # The Policy model to apply. When set to false, only pods with the correct
-  # server label will have network access to the ports server is listening
-  # on. When true, server will accept connections from any source
-  # (with the correct destination port).
-  allowExternal: false
-  # -- Allow the pod to access any range of port and all destinations.
-  allowExternalEgress: false
-  # -- Allow access from pods with client label set to "true". Ignored if `networkPolicy.allowExternal` is true.
-  addExternalClientAccess: true
-  # -- Additional annotations for the NetworkPolicy
+## ServiceAccount configuration
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/
+##
+serviceAccount:
+  ## @param serviceAccount.create Specifies whether a ServiceAccount should be created
+  ##
+  create: true
+  ## @param serviceAccount.name The name of the ServiceAccount to use.
+  ## If not set and create is true, a name is generated using the common.names.fullname template
+  ##
+  name: ""
+  ## @param serviceAccount.annotations Additional Service Account annotations (evaluated as a template)
+  ##
   annotations: {}
-  # -- Add extra ingress rules to the NetworkPolicy
-  # e.g:
-  # extraIngress:
-  #   - ports:
-  #       - port: 1234
-  #     from:
-  #       - podSelector:
-  #           matchLabels:
-  #             role: frontend
-  extraIngress: []
-  # -- Add extra egress rules to the NetworkPolicy
-  # e.g:
-  # extraEgress:
-  #   - ports:
-  #       - port: 1234
-  #     to:
-  #       - podSelector:
-  #           matchLabels:
-  #             role: backend
-  extraEgress: []
-  # -- Labels to match to allow traffic from other namespaces
-  ingressNSMatchLabels: {}
-  # -- Pod labels to match to allow traffic from other namespaces
-  ingressNSPodMatchLabels: {}
-  # -- Labels to match to allow traffic from other pods. Ignored if `networkPolicy.allowExternal` is true.
-  ingressPodMatchLabels: {}
+  ## @param serviceAccount.automountServiceAccountToken Automount service account token for the server service account
+  ##
+  automountServiceAccountToken: false

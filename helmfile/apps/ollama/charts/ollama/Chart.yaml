@@ -1,29 +1,28 @@
-apiVersion: v2
-name: ollama
-description: Get up and running with large language models locally.
-
-type: application
-
-version: 1.20.0
-
-appVersion: 0.30.8
+#
+# SPDX-License-Identifier: EUPL-1.2
 
 annotations:
-kubeVersion: "^1.16.0-0"
-home: https://ollama.ai/
-icon: https://ollama.ai/public/ollama.png
-keywords:
-  - ai
-  - llm
-  - llama
-  - mistral
-sources:
-  - https://github.com/ollama/ollama
-  - https://github.com/otwld/ollama-helm
+  category: ai
+  licenses: EUPL-1.2
+apiVersion: v2
+appVersion: 0.40.19
 dependencies:
   - name: common
     repository: "file://../../../common/charts/common"
     version: 2.31.1
+description: Ollama is a lightweight framework for building and running large language models locally.
+home: https://minbzk.github.io/mijn-bureau-infra/
+icon: https://ollama.com/public/ollama.png
+keywords:
+  - ollama
+  - llm
+  - llama
+  - ai
 maintainers:
-  - name: OTWLD
-    email: contact@otwld.com
+  - name: mijn-bureau-infra
+    url: "https://minbzk.github.io/mijn-bureau/"
+name: ollama
+sources:
+  - https://github.com/ollama/ollama
+  - https://github.com/otwld/ollama-helm
+version: 0.1.0
