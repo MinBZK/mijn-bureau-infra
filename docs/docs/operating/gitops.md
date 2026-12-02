@@ -170,6 +170,111 @@ who puts it in Git) can see it. Never add `MIJNBUREAU_MASTER_PASSWORD` or
 
 This completes the ArgoCD configuration for deploying Helmfile-based applications.
 
+## Alternative: generated Applications with native Helm
+
+The plugin above renders every release with Helmfile inside Argo CD. If you
+prefer to let Argo CD render each chart itself, `scripts/gitops/generate_app.py`
+resolves the templated environment once into plain values and emits the Argo CD
+objects for you. Pick one model per environment; do not mix both.
+
+The generator does not render Kubernetes resources. It runs `helmfile list`,
+`helmfile deps` and `helmfile write-values`, then writes everything under
+`gitops/generated/<env>/`:
+
+```text
+project.yaml          AppProject for the environment
+root.yaml             app-of-apps root Application
+publish.sh            git add -f, commit and push to the scratch branch
+summary.md            app/release/wave table
+apps/                 one Application per enabled Helm release
+values/               plain per-release values (contain derived secrets)
+namespaces/           Namespace manifests, synced first
+```
+
+### Generate
+
+Run from the repository root with the master password available locally:
+
+```bash
+export MIJNBUREAU_MASTER_PASSWORD=...
+./scripts/gitops/generate_app.py --environment demo
+```
+
+Limit the output to one app, or skip rebuilding chart dependencies:
+
+```bash
+./scripts/gitops/generate_app.py --app docs --environment demo
+./scripts/gitops/generate_app.py --environment demo --skip-deps
+```
+
+The script needs Python 3, `helmfile`, `git` and PyYAML
+(`pip install -r scripts/requirements.txt`). Useful flags:
+
+| Flag                 | Default             | Purpose                                            |
+| -------------------- | ------------------- | -------------------------------------------------- |
+| `--environment`      | `demo`              | Helmfile environment to resolve                    |
+| `--app`              | every enabled app   | Only releases in this app group                    |
+| `--repo-url`         | `git remote origin` | Repository URL Argo CD reads                       |
+| `--revision`         | `gitops-<env>`      | Branch that holds the generated files              |
+| `--argocd-namespace` | `argocd`            | Namespace where the Applications are created       |
+| `--automated`        | off                 | Enable automated prune + self-heal per Application |
+| `--skip-deps`        | off                 | Do not run `helmfile deps` before generating       |
+
+### Review and publish
+
+The generated values contain `derivePassword` output, so `gitops/generated/` is
+gitignored. Review `summary.md`, then review and run the publish script:
+
+```bash
+gitops/generated/demo/publish.sh
+```
+
+It force-adds the generated values and the vendored chart directories, commits,
+and pushes to the revision above. Never publish that branch as `main` or merge
+it back: the values hold derived secrets.
+
+### Bootstrap
+
+Apply the AppProject and root Application once:
+
+```bash
+kubectl apply -f gitops/generated/demo/project.yaml
+kubectl apply -f gitops/generated/demo/root.yaml
+```
+
+The root Application syncs `apps/` recursively, so each release gets its own
+child Application. Sync waves keep the ordering Helmfile's `needs` provided:
+`namespaces` (-300) and `_platform` (-200) first, then database/queue
+dependencies (-35 to -20), then the app chart (0), then nginx and config jobs
+(10). By default the generated Applications sync manually; add `--automated` to
+enable `prune` and `selfHeal`.
+
+Before the first sync, set the tracking label so Argo CD does not overwrite the
+charts' `app.kubernetes.io/instance` selectors:
+
+```bash
+kubectl -n argocd patch cm argocd-cm --type merge -p \
+  '{"data":{"application.instanceLabelKey":"argocd.argoproj.io/instance"}}'
+kubectl -n argocd rollout restart deploy/argocd-application-controller
+```
+
+### Caveats
+
+- **Chart dependencies.** Argo CD does not build Helm dependencies. `publish.sh`
+  force-adds the vendored `charts/` directories; a revision without them fails
+  to render.
+- **Same-repo multi-source.** Each Application uses the same `repoURL` for the
+  chart source and the `ref: values` source. Confirm this works on your pinned
+  Argo CD version.
+- **Re-generate on change.** Editing `.gotmpl` values in Git does not affect
+  generated Applications until the generator and `publish.sh` run again, because
+  Argo CD reads plain values from the scratch branch.
+- **Ignore this plugin.** The generated model does not use the Helmfile
+  ConfigManagementPlugin or the `mijnbureau-master-key` sidecar secret; the
+  master password is only needed while generating.
+
+See `gitops/README.md` for the full model and the complete sync-wave table.
+
 ## Working with the master password
 
 `MIJNBUREAU_MASTER_PASSWORD` is the single entropy source for every generated

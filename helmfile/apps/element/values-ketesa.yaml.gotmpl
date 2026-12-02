@@ -41,6 +41,14 @@ commonLabels:
 
 replicaCount: 1
 
+# Run on the cluster's configured runtime class (for example gVisor), like the
+# other workloads in this repository.
+runtimeClassName: {{ .Values.cluster.runtimeClassName | quote }}
+
+# Custom service account: repository policy forbids the namespace default.
+serviceAccount:
+  create: true
+
 # Predefined resource configuration level like 'micro', 'small', etc.
 resourcesPreset: {{ coalesce .Values.global.resourcesPresetPerApp.ketesa .Values.global.resourcesPreset | quote }}
 resources: {{ .Values.resource.element.ketesa | toYaml | nindent 2 }}

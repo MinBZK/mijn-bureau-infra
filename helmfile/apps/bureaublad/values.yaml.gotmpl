@@ -118,6 +118,7 @@ backend:
     {{- end }}
     {{- if .Values.application.contacts.enabled }}
     CONTACTS_URL: {{ printf "http%s://%s.%s" $sslPostfix .Values.global.hostname.contacts .Values.global.domain | quote }}
+    CONTACTS_BETA: "true"
     {{- end }}
     {{- if .Values.application.drive.enabled }}
     DRIVE_URL: {{ printf "http%s://%s.%s" $sslPostfix .Values.global.hostname.drive .Values.global.domain | quote }}
