@@ -7,7 +7,7 @@
 ## TL;DR
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/conversations/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/conversations --version 0.1.0
 ```
 
 ## Introduction
@@ -26,10 +26,8 @@ helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/conversations/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/conversations --version 0.1.0
 ```
-
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository.
 
 The command deploys conversations on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
 
@@ -200,10 +198,8 @@ helm install my-release \
   --set conversationsUsername=admin \
   --set conversationsPassword=password \
   --set mariadb.auth.rootPassword=secretpassword \
-    oci://REGISTRY_NAME/REPOSITORY_NAME/conversations
+    oci://ghcr.io/minbzk/charts/conversations --version 0.1.0
 ```
-
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 
 The above command sets the conversations administrator account username and password to `admin` and `password` respectively. Additionally, it sets the MariaDB `root` user password to `secretpassword`.
 
@@ -212,10 +208,9 @@ The above command sets the conversations administrator account username and pass
 Alternatively, a YAML file that specifies the values for the above parameters can be provided while installing the chart. For example,
 
 ```console
-helm install my-release -f values.yaml oci://REGISTRY_NAME/REPOSITORY_NAME/conversations
+helm install my-release -f values.yaml oci://ghcr.io/minbzk/charts/conversations --version 0.1.0
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 > **Tip**: You can use the default [values.yaml](https://github.com/bitnami/charts/blob/main/template/CHART_NAME/values.yaml)
 
 ## Troubleshooting

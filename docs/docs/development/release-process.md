@@ -34,6 +34,31 @@ MIJNBUREAU_MASTER_PASSWORD=... python3 scripts/release_report.py \
 open output/release/security/containers.md
 ```
 
+## Charts
+
+Charts are published independently from the release tag. A push to `main` that changes a
+chart or `helmfile/environments/default/chart-versions.yaml` runs the `charts-publish`
+workflow, which packages the changed charts, pushes them to
+`oci://ghcr.io/minbzk/charts`, signs them with cosign, and renders the pinned versions for
+every environment.
+
+Before tagging, make sure every pinned chart version exists in the registry. The release
+job pulls the pins again to build `charts-<tag>.tar.gz`, so a missing version fails the
+release. To publish a chart by hand, for example after a failed workflow run:
+
+```bash
+helm registry login ghcr.io -u <user> -p <token>
+./scripts/publish_charts.sh --all --dry-run   # inspect first
+./scripts/publish_charts.sh --all
+```
+
+`CHARTS_SOURCE=local` renders the charts from a checkout instead of the registry.
+
+New GHCR packages are private by default, even in a public repository. After the first
+publish, set each chart package under the organisation's Packages settings to public, or
+publish the registry credentials operators need to pull them. The release workflow always
+logs in, so the release itself works either way.
+
 ## Tag
 
 ```bash
@@ -50,8 +75,9 @@ fix `main` and move the tag.
 1. **`security-report`** renders `demo` and `production`, takes the union of every
    container image, resolves each tag to a digest, verifies cosign signatures,
    generates CycloneDX and SPDX SBOMs with Syft, and scans the SBOMs with Trivy.
-2. **`package-release`** adds the report to `helmfile-<tag>.tar.gz`, creates
-   `sbom-<tag>.tar.gz`, signs the tarball, the SBOM bundle, `containers.json`,
+2. **`package-release`** adds the report to `helmfile-<tag>.tar.gz`, pulls every chart
+   version pinned in `chart-versions.yaml` into `charts-<tag>.tar.gz`, creates
+   `sbom-<tag>.tar.gz`, signs the tarballs, the SBOM bundle, `containers.json`,
    `sbom-index.json` and `SHA256SUMS` with Sigstore bundles, and publishes the
    release.
 3. **`deploy-docs`** runs after the release workflow completes, downloads
@@ -67,11 +93,15 @@ fatal. The job fails only when rendering fails or no image is found.
 TAG=v1.2.3
 BASE=https://github.com/MinBZK/mijn-bureau-infra/releases/download/$TAG
 curl -LO $BASE/helmfile-$TAG.tar.gz{,.sha256,.sigstore.json}
+curl -LO $BASE/charts-$TAG.tar.gz{,.sha256,.sigstore.json}
 curl -LO $BASE/containers.json{,.sigstore.json}
 
 cosign verify-blob --key cosign.pub \
   --bundle helmfile-$TAG.tar.gz.sigstore.json helmfile-$TAG.tar.gz
+cosign verify-blob --key cosign.pub \
+  --bundle charts-$TAG.tar.gz.sigstore.json charts-$TAG.tar.gz
 sha256sum -c helmfile-$TAG.tar.gz.sha256
+sha256sum -c charts-$TAG.tar.gz.sha256
 cosign verify-blob --key cosign.pub \
   --bundle containers.json.sigstore.json containers.json
 ```

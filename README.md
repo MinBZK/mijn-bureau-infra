@@ -33,6 +33,19 @@ MijnBureau adapts to your organization’s needs. You can enable only the featur
 
 Go to the [Documentation](https://minbzk.github.io/mijn-bureau-infra/) to get started
 
+## Helm charts
+
+The component charts are published as versioned OCI artifacts:
+
+```bash
+helm pull oci://ghcr.io/minbzk/charts/docs --version 0.1.0
+```
+
+Helmfile renders the versions pinned in `helmfile/environments/default/chart-versions.yaml`
+by default. Use `CHARTS_SOURCE=local` to render the charts in this checkout instead. See
+[ADR-MB-029](docs/docs/architecture/adr/adr-mb-029.md) for the versioning and distribution
+model.
+
 ## Features
 
 MijnBureau already offers a rich set of features, with a strong focus on collaboration:

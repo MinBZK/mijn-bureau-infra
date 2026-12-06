@@ -41,6 +41,36 @@ Use the provided script to download all charts and containers required by MijnBu
 ./scripts/airgap_prepare.py
 ```
 
+The script renders the environment with the pinned OCI charts, then downloads every chart
+version in `helmfile/environments/default/chart-versions.yaml` into `output/charts`. If you
+already have the repository checkout and do not want to pull charts, pass
+`--charts-source local`; the charts are then taken from `helmfile/apps`.
+
+### Charts
+
+Every release also publishes a signed `charts-<tag>.tar.gz` that contains the exact chart
+versions that release was tested with. Download it from the release page and verify it with
+the same `cosign verify-blob` command as the other release artifacts.
+
+Mirror the packaged charts into an internal OCI registry:
+
+```bash
+helm registry login registry.example.com --username <user> --password-stdin
+for package in output/charts/*.tgz; do
+  helm push "$package" oci://registry.example.com/charts
+done
+```
+
+Then point the installation at the mirror by setting `CHARTS_REGISTRY` (or overriding
+`charts.registry` in your environment values):
+
+```bash
+CHARTS_REGISTRY=oci://registry.example.com/charts helmfile -e <environment> apply
+```
+
+If the environment has no chart registry at all, install from the repository checkout with
+`CHARTS_SOURCE=local`, which renders the charts in `helmfile/apps` directly.
+
 ## Create Custom Containers
 
 Some containers require internet access to download plugins, apps, or models during runtime. In particular:

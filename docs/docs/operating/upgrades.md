@@ -13,7 +13,7 @@ and how to get back if a release misbehaves.
 | Input                                                    | Changed by                 | Effect                         |
 | -------------------------------------------------------- | -------------------------- | ------------------------------ |
 | Container image tags                                     | updatecli pull requests    | New application versions       |
-| Helm chart versions                                      | updatecli pull requests    | New templates, values and CRDs |
+| Helm chart versions                                      | You, or chart updates      | New templates, values and CRDs |
 | Values in `helmfile/environments/`                       | You                        | Configuration changes          |
 | Operator versions (CNPG, ESO, cert-manager, Gateway API) | You, or your platform team | Cluster-wide behaviour         |
 
@@ -22,8 +22,13 @@ requirements an operator must meet before MijnBureau integrates it are in
 [ADR-MB-028](../architecture/adr/adr-mb-028.md).
 
 The release tarball documents exactly which images a version deploys, including
-digests and known CVEs. Check `containers.md` before upgrading, especially when a
-release jumps several minor versions.
+digests and known CVEs. The `charts-<tag>.tar.gz` archive contains the exact chart
+versions that release pinned. Check `containers.md` before upgrading, especially
+when a release jumps several minor versions.
+
+Chart versions are pinned in `helmfile/environments/default/chart-versions.yaml`.
+To upgrade a chart, bump the pin in your environment and let the `charts-publish`
+workflow publish the new version, or point `CHARTS_REGISTRY` at your own mirror.
 
 ## Before you upgrade
 

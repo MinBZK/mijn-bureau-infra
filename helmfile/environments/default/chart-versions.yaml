@@ -1,0 +1,52 @@
+# Pinned versions for the charts published from this repository.
+#
+# Every application release in the child helmfiles resolves its chart from
+# charts.registry with the version listed here. Bump the version in the same
+# pull request that changes the chart, and publish it before or together with
+# the pin. `scripts/check_chart_versions.sh` enforces that this map matches the
+# Chart.yaml files, and `scripts/publish_charts.sh` publishes changed charts.
+#
+# Downstream installs can override individual entries in their environment to
+# pin a different chart version without forking the repository.
+charts:
+  versions:
+    bureaublad: 0.2.0
+    calendars: 0.1.0
+    clamav: 0.1.0
+    cluster: 0.6.0
+    cnpg-cluster-credentials: 0.1.0
+    collabora: 0.1.1
+    contacts: 0.0.1
+    conversations: 0.1.0
+    defaultdeny: 0.1.0
+    dictaphone: 0.1.0
+    docs: 0.1.0
+    drive: 0.1.0
+    element-call: 0.1.0
+    element-web: 0.1.0
+    externalsecret: 0.1.0
+    find: 0.1.0
+    gateway: 0.1.0
+    httproute: 0.1.0
+    keycloak-config-cli: 0.1.0
+    keycloakx: 0.1.0
+    ketesa: 0.1.0
+    livekit-egress: 0.1.0
+    livekit-server: 0.1.0
+    lk-jwt-service: 0.1.0
+    mas: 0.1.0
+    meet: 0.1.0
+    menshen: 0.1.0
+    messages: 0.1.0
+    nextcloud: 0.2.0
+    nginx: 0.1.0
+    observability: 0.1.0
+    ocr-shim: 0.1.0
+    ollama: 0.1.0
+    openai-shim: 0.1.0
+    opensearch: 0.1.0
+    projects: 0.1.0
+    rspamd: 0.1.0
+    seaweedfs: 0.1.0
+    synapse: 0.1.0
+    valkey: 0.1.0

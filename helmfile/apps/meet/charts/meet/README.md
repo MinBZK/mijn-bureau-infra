@@ -7,7 +7,7 @@ La Suite Meet offers Zoom-level performance with high-quality video and audi
 ## TL;DR
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/meet/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/meet --version 0.1.0
 ```
 
 ## Introduction
@@ -25,7 +25,7 @@ La Suite Meet offers Zoom-level performance with high-quality video and audio.
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/meet/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/meet --version 0.1.0
 ```
 
 The command deploys meet on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.

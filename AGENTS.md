@@ -61,10 +61,13 @@ Use these scripts from repository root:
 
 ```bash
 ./scripts/format.sh                 # Format files with Prettier
+./scripts/check_chart_versions.sh   # Chart version bump, pin and schema checks
 ./scripts/lint.sh                   # Run gitlint and helmfile lint
 ./scripts/policy.sh                 # Render + run conftest policies
 ./scripts/policy-tests.sh           # Fixture-based unit tests for policy/*.rego
 ./scripts/test.sh                   # Run full test matrix from tests/*.yaml
+./scripts/publish_charts.sh --all --dry-run   # Show what a chart publish would do
+./scripts/bundle_charts.sh <dir>    # Download the pinned chart versions
 ```
 
 Useful options:
@@ -79,6 +82,9 @@ Notes:
 - `./scripts/test.sh` sets `MIJNBUREAU_MASTER_PASSWORD=test` internally.
 - `./scripts/test.sh` accepts `-s` to set `SOPS_AGE_KEY` for decryption.
 - `./scripts/policy.sh` reads `/run/secrets/mijnbureau-master-password` when available.
+- `./scripts/lint.sh`, `./scripts/policy.sh` and `./scripts/test.sh` render charts from the
+  working tree (`CHARTS_SOURCE=local`). Set `CHARTS_SOURCE=oci` to test the pinned,
+  published charts instead.
 
 ## Render Manifests Directly
 
@@ -87,6 +93,14 @@ Use Helmfile directly when you need fast rendering checks:
 ```bash
 helmfile template
 helmfile -e demo template
+```
+
+Charts are pulled from `oci://ghcr.io/minbzk/charts` by default. While working on a chart
+in this repository, render the working tree instead:
+
+```bash
+CHARTS_SOURCE=local helmfile template
+CHARTS_SOURCE=local helmfile -e demo template
 ```
 
 ## Documentation Site
@@ -122,6 +136,7 @@ If you run tasks from VS Code, use:
 
 ```bash
 ./scripts/format.sh               # Prettier over the repo; must produce no git diff afterwards
+./scripts/check_chart_versions.sh # chart bumps, pins and values.schema.json
 ./scripts/lint.sh                 # gitlint + helmfile lint
 pre-commit run --all-files        # pre-commit hooks: gitleaks, YAML/JSON checks, script file modes
 ./scripts/test.sh                 # full Conftest policy matrix against tests/*.yaml
@@ -136,7 +151,10 @@ Notes:
 - `./scripts/policy.sh` accepts `-e` to select the environment. For secrets decryption use `./scripts/test.sh -s "$SOPS_AGE_KEY"`.
 - `./scripts/policy-tests.sh` runs every rule in `policy/` against the `pass.yaml`/`fail.yaml` fixtures in `tests/policy-fixtures/<rule>/`. Add a fixture pair when you add a rule; a rule without fixtures is not covered.
 - If you change anything under `helmfile/`, also render every environment before reporting done:
-  `MIJNBUREAU_MASTER_PASSWORD=test helmfile -e demo template`, `-e production template`, and `helmfile template` (default env). CI validates these via kubeconform and Conftest on the rendered manifests.
+  `MIJNBUREAU_MASTER_PASSWORD=test CHARTS_SOURCE=local helmfile -e demo template`, `-e production template`, and `helmfile template` (default env). CI validates these via kubeconform and Conftest on the rendered manifests. The `charts-publish` workflow renders the pinned OCI versions after publishing.
+- If you change a chart, bump its `version:` in `Chart.yaml`, update the matching entry in
+  `helmfile/environments/default/chart-versions.yaml`, and let `charts-publish` publish it.
+  Published versions are immutable; never overwrite one.
 - If you change a chart's `values.yaml`, run `./scripts/generate_schemas.sh` and commit the regenerated `values.schema.json` files.
 
 When you change docs files:

@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: observability
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/observability
+    version: {{ index .Values.charts.versions "observability" | quote }}
+    {{- else }}
     chart: charts/observability
+    {{- end }}
     condition: metric.grafanaDashboards.enabled
     namespace: {{ .Values.metric.namespace | quote }}
     values:

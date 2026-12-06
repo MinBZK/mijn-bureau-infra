@@ -7,7 +7,7 @@ Import [adorsys/keycloak-config-cli](https://github.com/adorsys/keycloak-config-
 ## TL;DR
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/keycloak/charts/keycloak-config-cli?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/keycloak-config-cli --version 0.1.0
 ```
 
 ## Introduction
@@ -25,7 +25,7 @@ This chart runs a one-shot Kubernetes Job (as a post-install, post-upgrade and p
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/keycloak/charts/keycloak-config-cli?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/keycloak-config-cli --version 0.1.0
 ```
 
 The command deploys the keycloak-config-cli import Job on the Kubernetes cluster. The [Parameters](#parameters) section lists the parameters that can be configured during installation.

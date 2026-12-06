@@ -1,3 +1,6 @@
+annotations:
+  mijnbureau.nl/upstream-chart: codecentric/keycloakx
+  mijnbureau.nl/upstream-version: 7.4.0
 apiVersion: v2
 appVersion: 26.8.1
 description: Keycloak.X - Open Source Identity and Access Management for Modern Applications
@@ -21,4 +24,4 @@ name: keycloakx
 sources:
 - https://github.com/codecentric/helm-charts
 - https://github.com/keycloak/keycloak/tree/main/quarkus/container
-version: 7.4.0
+version: 0.1.0

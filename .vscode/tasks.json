@@ -87,7 +87,10 @@
       },
       "problemMatcher": [],
       "options": {
-        "cwd": "${workspaceFolder}"
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "CHARTS_SOURCE": "local"
+        }
       }
     }
   ]

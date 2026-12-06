@@ -1,0 +1,12 @@
+# Chart distribution settings.
+#
+# source: oci   - render the pinned, published charts from charts.registry.
+# source: local - render the charts from this working tree. Used by the test
+#                 scripts, pull request CI, offline development and installs
+#                 that need to patch a chart.
+#
+# The versions themselves live in chart-versions.yaml so scripts can read them
+# without rendering this file.
+charts:
+  source: {{ env "CHARTS_SOURCE" | default "oci" }}
+  registry: {{ env "CHARTS_REGISTRY" | default "oci://ghcr.io/minbzk/charts" }}

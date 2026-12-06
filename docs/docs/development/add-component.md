@@ -32,6 +32,24 @@ Every chart ships a generated `values.schema.json` so editors can complete value
 ./scripts/generate_schemas.sh
 ```
 
+### Versions and publishing
+
+Every chart has its own SemVer in `Chart.yaml`; `appVersion` continues to track the upstream application. When you change a chart:
+
+1. Bump `version:` in the chart's `Chart.yaml`.
+2. Update the matching entry in `helmfile/environments/default/chart-versions.yaml`.
+3. Regenerate `values.schema.json` if `values.yaml` changed.
+4. Open the pull request. `scripts/check_chart_versions.sh` enforces the bump and the pin.
+
+After merge, `.github/workflows/charts-publish.yaml` packages the changed charts and pushes `oci://ghcr.io/minbzk/charts/<chart>:<version>`. Helmfile renders that pinned version by default. Use `CHARTS_SOURCE=local` to render the working tree instead; this is what the test scripts and pull request CI do.
+
+```bash
+CHARTS_SOURCE=local helmfile -e demo template
+./scripts/publish_charts.sh --all --dry-run   # inspect what a publish would do
+```
+
+Published versions are immutable. To change a chart that is already published, bump the version; do not overwrite the registry tag. Charts vendored from an upstream chart use a MijnBureau version sequence and record the upstream project and version in the `mijnbureau.nl/upstream-chart` and `mijnbureau.nl/upstream-version` annotations. The `common` library chart is not published; it is vendored into every package that depends on it.
+
 ---
 
 ## Flexibility and Consistency

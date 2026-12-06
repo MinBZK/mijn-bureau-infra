@@ -5,7 +5,12 @@ releases:
   - name: contacts-cluster-credentials
     labels:
       app: contacts
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.contacts.namespace }}
     namespace: {{ .Values.application.contacts.namespace }}
     {{- end }}
@@ -16,7 +21,12 @@ releases:
   - name: contacts-cluster
     labels:
       app: contacts
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.contacts.namespace }}
     namespace: {{ .Values.application.contacts.namespace }}
     {{- end }}
@@ -29,7 +39,12 @@ releases:
   - name: contacts-valkey
     labels:
       app: contacts
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.contacts.namespace }}
     namespace: {{ .Values.application.contacts.namespace }}
     {{- end }}
@@ -42,7 +57,12 @@ releases:
   - name: contacts
     labels:
       app: contacts
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/contacts
+    version: {{ index .Values.charts.versions "contacts" | quote }}
+    {{- else }}
     chart: charts/contacts
+    {{- end }}
     condition: application.contacts.enabled
     {{- if .Values.application.contacts.namespace }}
     namespace: {{ .Values.application.contacts.namespace }}

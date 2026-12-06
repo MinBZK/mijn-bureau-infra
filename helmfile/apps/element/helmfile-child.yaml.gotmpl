@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: element-cluster-credentials
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
     {{- end }}
@@ -12,7 +17,12 @@ releases:
       - "values-cnpg-cluster-credentials.yaml.gotmpl"
 
   - name: element-cluster
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
     {{- end }}
@@ -23,7 +33,12 @@ releases:
       - "values-cnpg-cluster.yaml.gotmpl"
 
   - name: element-valkey
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
     {{- end }}
@@ -34,7 +49,12 @@ releases:
       - "values-valkey.yaml.gotmpl"
 
   - name: mas-cluster-credentials
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
     {{- end }}
@@ -45,7 +65,12 @@ releases:
       - "values-cnpg-cluster-credentials-mas.yaml.gotmpl"
 
   - name: "element-web"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/element-web
+    version: {{ index .Values.charts.versions "element-web" | quote }}
+    {{- else }}
     chart: "charts/element-web"
+    {{- end }}
     condition: application.element.enabled
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace | quote }}
@@ -56,7 +81,12 @@ releases:
       - "values-element-web.yaml.gotmpl"
 
   - name: "element-call"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/element-call
+    version: {{ index .Values.charts.versions "element-call" | quote }}
+    {{- else }}
     chart: "charts/element-call"
+    {{- end }}
     installed: {{ and (.Values.application.element.enabled) (.Values.application.element.call.enabled | default false) | toYaml }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace | quote }}
@@ -67,7 +97,12 @@ releases:
       - "values-element-call.yaml.gotmpl"
 
   - name: "ketesa"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/ketesa
+    version: {{ index .Values.charts.versions "ketesa" | quote }}
+    {{- else }}
     chart: "charts/ketesa"
+    {{- end }}
     installed: {{ and (.Values.application.element.enabled) (.Values.application.element.ketesa.enabled | default false) | toYaml }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace | quote }}
@@ -78,7 +113,12 @@ releases:
       - "values-ketesa.yaml.gotmpl"
 
   - name: "lk-jwt-service"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/lk-jwt-service
+    version: {{ index .Values.charts.versions "lk-jwt-service" | quote }}
+    {{- else }}
     chart: "charts/lk-jwt-service"
+    {{- end }}
     installed: {{ and (.Values.application.element.enabled) (.Values.application.element.call.enabled | default false) .Values.application.livekit.enabled | toYaml }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace | quote }}
@@ -89,7 +129,12 @@ releases:
       - "values-lk-jwt-service.yaml.gotmpl"
 
   - name: synapse
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/synapse
+    version: {{ index .Values.charts.versions "synapse" | quote }}
+    {{- else }}
     chart: charts/synapse
+    {{- end }}
     condition: application.element.enabled
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
@@ -105,7 +150,12 @@ releases:
       - "values-synapse.yaml.gotmpl"
 
   - name: element-mas
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/mas
+    version: {{ index .Values.charts.versions "mas" | quote }}
+    {{- else }}
     chart: charts/mas
+    {{- end }}
     installed: {{ and (.Values.application.element.enabled) (.Values.application.element.mas.enabled | default false) | toYaml }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
@@ -124,7 +174,12 @@ releases:
   # the app is switched to external secrets; replaces the inline CNPG/
   # valkey/seaweedfs Secrets rendered by the releases above.
   - name: element-externalsecret
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/externalsecret
+    version: {{ index .Values.charts.versions "externalsecret" | quote }}
+    {{- else }}
     chart: ../common/charts/externalsecret
+    {{- end }}
     {{- if .Values.application.element.namespace }}
     namespace: {{ .Values.application.element.namespace }}
     {{- end }}

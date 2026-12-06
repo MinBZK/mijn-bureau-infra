@@ -9,7 +9,7 @@ Bureaublad is a flexible dashboard application that aggregates information from 
 In the root directory of the Helm chart directory:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/bureaublad/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/bureaublad --version 0.2.0
 ```
 
 ## Introduction
@@ -26,7 +26,7 @@ This chart bootstraps a Bureaublad deployment on a Kubernetes cluster using the 
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/bureaublad/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/bureaublad --version 0.2.0
 ```
 
 The command deploys bureaublad on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
