@@ -40,6 +40,37 @@ jobs:
       - name: Lint commit messages added to main
         run: gitlint --commits origin/${{ github.event.pull_request.base.ref }}..HEAD
 
+  chart-versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch
+        run: git fetch --no-tags origin "${{ github.event.pull_request.base.ref }}"
+
+      - name: Install helm
+        run: |
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install script dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Check chart versions and pins
+        run: ./scripts/check_chart_versions.sh --base "origin/${{ github.event.pull_request.base.ref }}"
+
+      - name: Package changed charts (dry run)
+        run: ./scripts/publish_charts.sh --changed-since "origin/${{ github.event.pull_request.base.ref }}" --dry-run
+
   lint-helmfile:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -68,6 +99,9 @@ jobs:
           helmfile -e demo lint
           helmfile lint
         env:
+          # Pull request CI lints the charts in the working tree. Changed charts
+          # are published to the OCI registry by charts-publish after merge.
+          CHARTS_SOURCE: local
           MIJNBUREAU_MASTER_PASSWORD: ${{ secrets.MIJNBUREAU_MASTER_PASSWORD || 'dependabot' }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY || 'dependabot'  }}
 
@@ -100,6 +134,9 @@ jobs:
           helmfile -e demo template --output-dir=/tmp/manifest/demo
           helmfile template --output-dir=/tmp/manifest/default
         env:
+          # Render the charts from the working tree. The pinned OCI versions are
+          # rendered by charts-publish after the changed charts are published.
+          CHARTS_SOURCE: local
           MIJNBUREAU_MASTER_PASSWORD: ${{ secrets.MIJNBUREAU_MASTER_PASSWORD || 'dependabot' }}
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY || 'dependabot'  }}
 

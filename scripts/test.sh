@@ -41,6 +41,10 @@ readonly SECRET
 
 export MIJNBUREAU_MASTER_PASSWORD=test
 export SOPS_AGE_KEY="$SECRET"
+# Render the charts from this working tree. Charts are normally pulled from the
+# OCI registry, but the test matrix runs before the changed charts are
+# published. Set CHARTS_SOURCE=oci to test the published versions instead.
+export CHARTS_SOURCE="${CHARTS_SOURCE:-local}"
 
 # Set conftest output format for GitHub Actions
 CONFTEST_OPTIONS="--quiet"

@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: conversations-seaweedfs
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/seaweedfs
+    version: {{ index .Values.charts.versions "seaweedfs" | quote }}
+    {{- else }}
     chart: ../common/charts/seaweedfs
+    {{- end }}
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace }}
     {{- end }}
@@ -17,7 +22,12 @@ releases:
   # OCR shim for chat attachments: speaks Mistral OCR towards the conversations
   # backend and OpenRouter (file-parser plugin) upstream.
   - name: conversations-ocr-shim
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/ocr-shim
+    version: {{ index .Values.charts.versions "ocr-shim" | quote }}
+    {{- else }}
     chart: charts/ocr-shim
+    {{- end }}
     installed: {{ and .Values.application.conversations.enabled (.Values.ai.ocr.enabled | default false) | toYaml }}
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace }}
@@ -26,7 +36,12 @@ releases:
       - "values-ocr-shim.yaml.gotmpl"
 
   - name: "conversations"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/conversations
+    version: {{ index .Values.charts.versions "conversations" | quote }}
+    {{- else }}
     chart: "charts/conversations"
+    {{- end }}
     condition: application.conversations.enabled
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace | quote }}
@@ -43,7 +58,12 @@ releases:
     {{- end }}
 
   - name: conversations-cluster-credentials
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace }}
     {{- end }}
@@ -52,7 +72,12 @@ releases:
       - "values-cnpg-cluster-credentials.yaml.gotmpl"
 
   - name: conversations-cluster
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace }}
     {{- end }}
@@ -63,7 +88,12 @@ releases:
       - "values-cnpg-cluster.yaml.gotmpl"
 
   - name: conversations-valkey
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace }}
     {{- end }}
@@ -77,7 +107,12 @@ releases:
   # the app is switched to external secrets; replaces the inline CNPG/
   # valkey/seaweedfs Secrets rendered by the releases above.
   - name: conversations-externalsecret
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/externalsecret
+    version: {{ index .Values.charts.versions "externalsecret" | quote }}
+    {{- else }}
     chart: ../common/charts/externalsecret
+    {{- end }}
     {{- if .Values.application.conversations.namespace }}
     namespace: {{ .Values.application.conversations.namespace }}
     {{- end }}

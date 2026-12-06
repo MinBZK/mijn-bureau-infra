@@ -7,7 +7,7 @@
 ## TL;DR
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/%%CHART_NAME%%/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/%%CHART_NAME%% --version 0.1.0
 ```
 
 ## Introduction
@@ -26,10 +26,12 @@ helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/%%CHART_NAME%%/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/%%CHART_NAME%% --version 0.1.0
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository.
+> Note: replace `0.1.0` with the version in `Chart.yaml`. Changed charts are
+> published to GHCR by the `charts-publish` workflow. To install from a local
+> checkout instead, point Helm at the chart directory.
 
 The command deploys %%CHART_NAME%% on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
 
@@ -200,10 +202,8 @@ helm install my-release \
   --set %%CHART_NAME%%Username=admin \
   --set %%CHART_NAME%%Password=password \
   --set mariadb.auth.rootPassword=secretpassword \
-    oci://REGISTRY_NAME/REPOSITORY_NAME/%%CHART_NAME%%
+    oci://ghcr.io/minbzk/charts/%%CHART_NAME%% --version 0.1.0
 ```
-
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 
 The above command sets the %%CHART_NAME%% administrator account username and password to `admin` and `password` respectively. Additionally, it sets the MariaDB `root` user password to `secretpassword`.
 
@@ -212,10 +212,9 @@ The above command sets the %%CHART_NAME%% administrator account username and pas
 Alternatively, a YAML file that specifies the values for the above parameters can be provided while installing the chart. For example,
 
 ```console
-helm install my-release -f values.yaml oci://REGISTRY_NAME/REPOSITORY_NAME/%%CHART_NAME%%
+helm install my-release -f values.yaml oci://ghcr.io/minbzk/charts/%%CHART_NAME%% --version 0.1.0
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 > **Tip**: You can use the default [values.yaml](https://github.com/bitnami/charts/blob/main/template/CHART_NAME/values.yaml)
 
 ## Troubleshooting

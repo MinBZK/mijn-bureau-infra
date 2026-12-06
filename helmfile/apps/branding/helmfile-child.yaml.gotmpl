@@ -6,7 +6,12 @@ releases:
   # runtime styling, consumed by the apps through their FRONTEND_CSS_URL /
   # theme-customization hooks.
   - name: branding
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/nginx
+    version: {{ index .Values.charts.versions "nginx" | quote }}
+    {{- else }}
     chart: ../common/charts/nginx
+    {{- end }}
     condition: application.branding.enabled
     {{- if .Values.application.branding.namespace }}
     namespace: {{ .Values.application.branding.namespace }}

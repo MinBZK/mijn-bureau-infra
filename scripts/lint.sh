@@ -9,5 +9,9 @@ if ! command -v gitlint &> /dev/null; then
   exit 1
 fi
 
+# Lint the charts in this working tree. Without this, helmfile pulls the pinned
+# charts from the OCI registry, which is what a release renders.
+export CHARTS_SOURCE="${CHARTS_SOURCE:-local}"
+
 gitlint
 helmfile lint

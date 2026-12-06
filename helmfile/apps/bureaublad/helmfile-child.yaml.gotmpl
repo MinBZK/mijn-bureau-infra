@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: bureaublad-valkey
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.bureaublad.namespace }}
     namespace: {{ .Values.application.bureaublad.namespace }}
     {{- end }}
@@ -14,7 +19,12 @@ releases:
       - "values-valkey.yaml.gotmpl"
 
   - name: bureaublad
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/bureaublad
+    version: {{ index .Values.charts.versions "bureaublad" | quote }}
+    {{- else }}
     chart: charts/bureaublad
+    {{- end }}
     condition: application.bureaublad.enabled
     {{- if .Values.application.bureaublad.namespace }}
     namespace: {{ .Values.application.bureaublad.namespace }}
@@ -32,7 +42,12 @@ releases:
   # the app is switched to external secrets; replaces the inline CNPG/
   # valkey/seaweedfs Secrets rendered by the releases above.
   - name: bureaublad-externalsecret
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/externalsecret
+    version: {{ index .Values.charts.versions "externalsecret" | quote }}
+    {{- else }}
     chart: ../common/charts/externalsecret
+    {{- end }}
     {{- if .Values.application.bureaublad.namespace }}
     namespace: {{ .Values.application.bureaublad.namespace }}
     {{- end }}

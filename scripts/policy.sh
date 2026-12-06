@@ -20,6 +20,9 @@ while getopts "e:" opt; do
 done
 
 export MIJNBUREAU_MASTER_PASSWORD=$(cat /run/secrets/mijnbureau-master-password 2>/dev/null || echo "default_password")
+# Render the charts from this working tree unless the caller explicitly wants
+# the published OCI charts.
+export CHARTS_SOURCE="${CHARTS_SOURCE:-local}"
 
 
 # Check if Conftest is installed

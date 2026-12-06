@@ -1,0 +1,85 @@
+name: charts-publish
+
+concurrency:
+  group: charts-publish
+  cancel-in-progress: false
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "helmfile/apps/**/charts/**"
+      - "helmfile/environments/default/chart-versions.yaml"
+      - "helmfile/environments/default/charts.yaml.gotmpl"
+      - "scripts/publish_charts.sh"
+      - ".github/workflows/charts-publish.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  # Downstream forks publish to their own registry. Keep this in sync with the
+  # default in helmfile/environments/default/charts.yaml.gotmpl.
+  CHARTS_REGISTRY: oci://ghcr.io/minbzk/charts
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install helm
+        run: |
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.6
+
+      - name: Log in to GHCR
+        run: |
+          printf '%s' "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+          printf '%s' "${{ secrets.GITHUB_TOKEN }}" | cosign login ghcr.io --username "${{ github.actor }}" --password-stdin
+
+      # --all is idempotent: versions that already exist are skipped. Checking
+      # every chart also publishes the charts that were pinned before this
+      # workflow existed and guarantees every pin resolves after a merge.
+      - name: Publish pinned charts
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: ./scripts/publish_charts.sh --all
+
+      - name: Install helmfile
+        run: |
+          cd /tmp/
+          wget https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz
+          tar -xzf helmfile_1.8.6_linux_amd64.tar.gz
+          sudo mv helmfile /usr/local/bin/helmfile
+
+      - name: Initialize helmfile dependencies
+        run: helmfile init --force
+
+      # The pull request CI renders the charts from the working tree because the
+      # changed charts are not published yet. After publishing, render the exact
+      # versions pinned in chart-versions.yaml so a missing or wrong pin fails
+      # here instead of in a deployment.
+      - name: Render pinned OCI charts
+        env:
+          CHARTS_SOURCE: oci
+          MIJNBUREAU_MASTER_PASSWORD: ${{ secrets.MIJNBUREAU_MASTER_PASSWORD || 'dependabot' }}
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY || 'dependabot' }}
+        run: |
+          helmfile -e production template --output-dir=/tmp/manifest/production
+          helmfile -e demo template --output-dir=/tmp/manifest/demo
+          helmfile template --output-dir=/tmp/manifest/default

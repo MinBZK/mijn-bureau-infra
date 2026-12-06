@@ -11,6 +11,12 @@ on:
 
 permissions:
   contents: read
+  packages: read
+
+env:
+  # Downstream forks publish to their own registry. Keep this in sync with the
+  # default in helmfile/environments/default/charts.yaml.gotmpl.
+  CHARTS_REGISTRY: oci://ghcr.io/minbzk/charts
 
 jobs:
   # Renders the demo and production manifests, resolves every container image to
@@ -28,6 +34,10 @@ jobs:
       - name: Install helm
         run: |
           wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+
+      - name: Log in to GHCR
+        run: |
+          printf '%s' "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
 
       - name: Install helmfile
         run: |
@@ -130,6 +140,7 @@ jobs:
 
     permissions:
       contents: write
+      packages: read
 
     steps:
       - name: Checkout repository
@@ -140,6 +151,32 @@ jobs:
         with:
           name: release-security
           path: security
+
+      - name: Install helm
+        run: |
+          wget -O - https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install script dependencies
+        run: pip install -r scripts/requirements.txt
+
+      - name: Log in to GHCR
+        run: |
+          printf '%s' "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io --username "${{ github.actor }}" --password-stdin
+
+      # The helmfile archive alone is not enough for an air-gapped install: it
+      # pins chart versions that live in the OCI registry. Ship the exact set of
+      # pinned charts as a signed archive next to it.
+      - name: Bundle pinned charts
+        run: |
+          set -euo pipefail
+          ./scripts/bundle_charts.sh .release/charts
+          archive="charts-${{ github.ref_name }}.tar.gz"
+          tar -czf "$archive" -C .release charts
+          sha256sum "$archive" > "$archive.sha256"
 
       - name: Package helmfile folder
         run: |
@@ -167,6 +204,8 @@ jobs:
           for blob in \
             "helmfile-${{ github.ref_name }}.tar.gz" \
             "helmfile-${{ github.ref_name }}.tar.gz.sha256" \
+            "charts-${{ github.ref_name }}.tar.gz" \
+            "charts-${{ github.ref_name }}.tar.gz.sha256" \
             "sbom-${{ github.ref_name }}.tar.gz" \
             "security/containers.json" \
             "security/sbom-index.json" \
@@ -186,6 +225,10 @@ jobs:
             helmfile-${{ github.ref_name }}.tar.gz.sha256
             helmfile-${{ github.ref_name }}.tar.gz.sigstore.json
             helmfile-${{ github.ref_name }}.tar.gz.sha256.sigstore.json
+            charts-${{ github.ref_name }}.tar.gz
+            charts-${{ github.ref_name }}.tar.gz.sha256
+            charts-${{ github.ref_name }}.tar.gz.sigstore.json
+            charts-${{ github.ref_name }}.tar.gz.sha256.sigstore.json
             sbom-${{ github.ref_name }}.tar.gz
             sbom-${{ github.ref_name }}.tar.gz.sigstore.json
             security/containers.json

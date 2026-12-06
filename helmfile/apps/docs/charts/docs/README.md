@@ -28,7 +28,7 @@ This chart bootstraps a Docs deployment on a Kubernetes cluster using the Helm p
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/docs/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/docs --version 0.1.0
 ```
 
 The command deploys docs on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
@@ -773,10 +773,9 @@ Specify each parameter using the `--set key=value[,key=value]` argument to `helm
 Alternatively, a YAML file that specifies the values for the above parameters can be provided while installing the chart. For example,
 
 ```console
-helm install my-release -f values.yaml oci://REGISTRY_NAME/REPOSITORY_NAME/clamAv
+helm install my-release -f values.yaml oci://ghcr.io/minbzk/charts/docs --version 0.1.0
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 > **Tip**: You can use the default [values.yaml](https://github.com/MinBZK/mijn-bureau-infra/blob/main/helmfile/apps/docs/charts/docs/values.yaml)
 
 ## License

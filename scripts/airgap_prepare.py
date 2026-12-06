@@ -33,6 +33,12 @@ def is_helm_installed():
     except (subprocess.CalledProcessError, FileNotFoundError):
         return False
 
+def get_chart_pins(repo_root):
+    pins_file = os.path.join(repo_root, "helmfile", "environments", "default", "chart-versions.yaml")
+    with open(pins_file, "r") as handle:
+        return yaml.safe_load(handle)["charts"]["versions"]
+
+
 def get_images(dir):
     # read all kubernetes manifests and extract images
     manifests = []
@@ -114,6 +120,12 @@ if __name__ == "__main__":
     parser.add_argument("--environment", type=str, help="Path to the helmfile binary", default="demo")
     parser.add_argument("--output-dir", type=str, help="Directory to output the charts and images", default="output")
     parser.add_argument("--platform", type=str, help="Platform to use for the images", default="linux/amd64")
+    parser.add_argument(
+        "--charts-source",
+        choices=["oci", "local"],
+        default="oci",
+        help="Pull the pinned charts from the OCI registry, or use the charts bundled in the helmfile archive",
+    )
     args = parser.parse_args()
 
     # Check if helmfile is installed
@@ -143,8 +155,15 @@ if __name__ == "__main__":
     temp_dir = tempfile.mkdtemp()
 
     print(f"Rendering helmcharts with helmfile for environment {args.environment}, this may take a few minutes...")
+    render_env = os.environ.copy()
+    render_env["CHARTS_SOURCE"] = args.charts_source
     try:
-        helmfile_result = subprocess.run(["helmfile", "-e", args.environment , "template", "--output-dir", temp_dir, "--skip-cleanup"], check=True, stderr=subprocess.PIPE, stdout=subprocess.DEVNULL)
+        subprocess.run(
+            ["helmfile", "-e", args.environment, "template", "--output-dir", temp_dir, "--skip-cleanup"],
+            check=True,
+            env=render_env,
+            stdout=subprocess.DEVNULL,
+        )
         print("Helmfile rendered successfully.")
     except subprocess.CalledProcessError as e:
         print(f"Error rendering helmfile: {e}")
@@ -167,35 +186,23 @@ if __name__ == "__main__":
             print(f"Error pulling image {image}: {e}")
             continue
 
-    # parse the output of helmfile for charts
-    print("Parsing helmfile output for charts...")
-    charts = set()
-
-    # parse the helmfile output for string "Pulling"
-    for line in helmfile_result.stderr.splitlines():
-        line = line.decode('utf-8')
-        if line.startswith("Pulling "):
-            chart_list = line.split(" ")
-            chart = chart_list[1]
-            if chart.startswith("oci:") or chart.startswith("http:") or chart.startswith("https:"):
-                charts.add(chart)
-            else:
-                charts.add("oci://"+chart) # for now assume oci:// for all chart
-
-        if line.startswith("Downloading "):
-            chart_list = line.split(" ")
-            chart = chart_list[4]+"/"+chart_list[1]
-            if chart.startswith("oci:") or chart.startswith("http:") or chart.startswith("https:"):
-                charts.add(chart)
-            else:
-                charts.add("oci://"+chart) # for now assume oci:// for all charts
-
-    print(f"Found {len(charts)} unique charts in the helmfile output.")
-    print("Downloading charts...")
-    for chart in charts:
-        try:
-            os.makedirs(os.path.join(args.output_dir, "charts"), exist_ok=True)
-            subprocess.run(["helm", "pull", chart, "-d", os.path.join(args.output_dir, "charts")], check=True, stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
-        except subprocess.CalledProcessError as e:
-            print(f"Error pulling chart {chart}: {e}")
-            continue
+    if args.charts_source == "oci":
+        registry = os.environ.get("CHARTS_REGISTRY", "oci://ghcr.io/minbzk/charts").rstrip("/")
+        pins = get_chart_pins(os.getcwd())
+        charts_dir = os.path.join(args.output_dir, "charts")
+        os.makedirs(charts_dir, exist_ok=True)
+        print(f"Downloading {len(pins)} pinned charts from {registry}...")
+        for name, version in sorted(pins.items()):
+            print(f"downloading Chart: {name}:{version}")
+            try:
+                subprocess.run(
+                    ["helm", "pull", f"{registry}/{name}", "--version", str(version), "-d", charts_dir],
+                    check=True,
+                    stderr=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                )
+            except subprocess.CalledProcessError as e:
+                print(f"Error pulling chart {name}: {e}")
+                continue
+    else:
+        print("CHARTS_SOURCE=local: the charts are already in the helmfile archive.")

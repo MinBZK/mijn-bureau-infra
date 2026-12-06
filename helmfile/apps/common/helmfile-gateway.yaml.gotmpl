@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: gateway
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/gateway
+    version: {{ index .Values.charts.versions "gateway" | quote }}
+    {{- else }}
     chart: ../common/charts/gateway
+    {{- end }}
     installed: {{ eq .Values.cluster.routingMode "gateway-api" | toYaml }}
     {{- if .Values.cluster.gateway.namespace }}
     namespace: {{ .Values.cluster.gateway.namespace | quote }}
@@ -14,7 +19,12 @@ releases:
   # Baseline ingress isolation: every enabled app namespace gets a
   # default-deny-ingress NetworkPolicy unless explicitly opted out.
   - name: defaultdeny
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/defaultdeny
+    version: {{ index .Values.charts.versions "defaultdeny" | quote }}
+    {{- else }}
     chart: ../common/charts/defaultdeny
+    {{- end }}
     installed: {{ .Values.cluster.networkPolicy.defaultDeny.enabled | toYaml }}
     namespace: kube-system
     values:

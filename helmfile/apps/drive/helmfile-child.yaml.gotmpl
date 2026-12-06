@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: drive-cluster-credentials
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
     {{- end }}
@@ -15,7 +20,12 @@ releases:
   # is switched to external secrets; replaces the inline `drive-cluster-*`
   # Secrets rendered by the cnpg-cluster-credentials release above.
   - name: drive-externalsecret
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/externalsecret
+    version: {{ index .Values.charts.versions "externalsecret" | quote }}
+    {{- else }}
     chart: ../common/charts/externalsecret
+    {{- end }}
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
     {{- end }}
@@ -24,7 +34,12 @@ releases:
       - "values-externalsecret.yaml.gotmpl"
 
   - name: drive-cluster
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
     {{- end }}
@@ -35,7 +50,12 @@ releases:
       - "values-cnpg-cluster.yaml.gotmpl"
 
   - name: drive-valkey
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
     {{- end }}
@@ -46,7 +66,12 @@ releases:
       - "values-valkey.yaml.gotmpl"
 
   - name: drive-seaweedfs
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/seaweedfs
+    version: {{ index .Values.charts.versions "seaweedfs" | quote }}
+    {{- else }}
     chart: ../common/charts/seaweedfs
+    {{- end }}
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
     {{- end }}
@@ -58,7 +83,12 @@ releases:
       - "values-seaweedfs.yaml.gotmpl"
 
   - name: drive
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/drive
+    version: {{ index .Values.charts.versions "drive" | quote }}
+    {{- else }}
     chart: charts/drive
+    {{- end }}
     condition: application.drive.enabled
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
@@ -75,7 +105,12 @@ releases:
       - "values.yaml.gotmpl"
 
   - name: drive-nginx
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/nginx
+    version: {{ index .Values.charts.versions "nginx" | quote }}
+    {{- else }}
     chart: ../common/charts/nginx
+    {{- end }}
     {{- if .Values.application.drive.namespace }}
     namespace: {{ .Values.application.drive.namespace }}
     {{- end }}

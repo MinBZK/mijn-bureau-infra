@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: "ollama"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/ollama
+    version: {{ index .Values.charts.versions "ollama" | quote }}
+    {{- else }}
     chart: "./charts/ollama"
+    {{- end }}
     condition: application.ollama.enabled
     {{- if .Values.application.ollama.namespace }}
     namespace: {{ .Values.application.ollama.namespace }}

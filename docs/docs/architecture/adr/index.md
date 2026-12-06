@@ -48,13 +48,14 @@ both stay in the repository.
 
 ## Delivery and operations
 
-| ADR                           | Decision                          |
-| ----------------------------- | --------------------------------- |
-| [ADR-MB-004](./adr-mb-004.md) | Gitmoji commits                   |
-| [ADR-MB-005](./adr-mb-005.md) | GitHub for source code management |
-| [ADR-MB-007](./adr-mb-007.md) | Manifest tests                    |
-| [ADR-MB-013](./adr-mb-013.md) | Load-testing tool                 |
-| [ADR-MB-022](./adr-mb-022.md) | Backup and disaster recovery      |
-| [ADR-MB-023](./adr-mb-023.md) | Air-gapped delivery               |
-| [ADR-MB-024](./adr-mb-024.md) | Observability dashboards          |
-| [ADR-MB-025](./adr-mb-025.md) | Testing strategy                  |
+| ADR                           | Decision                            |
+| ----------------------------- | ----------------------------------- |
+| [ADR-MB-004](./adr-mb-004.md) | Gitmoji commits                     |
+| [ADR-MB-005](./adr-mb-005.md) | GitHub for source code management   |
+| [ADR-MB-007](./adr-mb-007.md) | Manifest tests                      |
+| [ADR-MB-013](./adr-mb-013.md) | Load-testing tool                   |
+| [ADR-MB-022](./adr-mb-022.md) | Backup and disaster recovery        |
+| [ADR-MB-023](./adr-mb-023.md) | Air-gapped delivery                 |
+| [ADR-MB-024](./adr-mb-024.md) | Observability dashboards            |
+| [ADR-MB-025](./adr-mb-025.md) | Testing strategy                    |
+| [ADR-MB-029](./adr-mb-029.md) | Helm chart distribution and version |

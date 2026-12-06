@@ -3,7 +3,12 @@ bases:
 
 releases:
   - name: "projects-cluster-credentials"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.projects.namespace }}
     namespace: {{ .Values.application.projects.namespace }}
     {{- end }}
@@ -12,7 +17,12 @@ releases:
       - "values-cnpg-cluster-credentials.yaml.gotmpl"
 
   - name: "projects-cluster"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.projects.namespace }}
     namespace: {{ .Values.application.projects.namespace }}
     {{- end }}
@@ -23,7 +33,12 @@ releases:
       - "values-cnpg-cluster.yaml.gotmpl"
 
   - name: projects-valkey
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.projects.namespace }}
     namespace: {{ .Values.application.projects.namespace }}
     {{- end }}
@@ -34,7 +49,12 @@ releases:
       - "values-valkey.yaml.gotmpl"
 
   - name: projects-seaweedfs
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/seaweedfs
+    version: {{ index .Values.charts.versions "seaweedfs" | quote }}
+    {{- else }}
     chart: ../common/charts/seaweedfs
+    {{- end }}
     {{- if .Values.application.projects.namespace }}
     namespace: {{ .Values.application.projects.namespace }}
     {{- end }}
@@ -46,7 +66,12 @@ releases:
       - "values-seaweedfs.yaml.gotmpl"
 
   - name: "projects"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/projects
+    version: {{ index .Values.charts.versions "projects" | quote }}
+    {{- else }}
     chart: charts/projects
+    {{- end }}
     condition: application.projects.enabled
     {{- if .Values.application.projects.namespace }}
     namespace: {{ .Values.application.projects.namespace }}
@@ -66,7 +91,12 @@ releases:
   # the app is switched to external secrets; replaces the inline CNPG/
   # valkey/seaweedfs Secrets rendered by the releases above.
   - name: projects-externalsecret
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/externalsecret
+    version: {{ index .Values.charts.versions "externalsecret" | quote }}
+    {{- else }}
     chart: ../common/charts/externalsecret
+    {{- end }}
     {{- if .Values.application.projects.namespace }}
     namespace: {{ .Values.application.projects.namespace }}
     {{- end }}

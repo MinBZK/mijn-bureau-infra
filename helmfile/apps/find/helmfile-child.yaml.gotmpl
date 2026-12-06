@@ -6,7 +6,12 @@ releases:
   # demo environment only — production is expected to provide them externally
   # via database.*/cache.*/search.find.
   - name: "find-cluster-credentials"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -15,7 +20,12 @@ releases:
       - "values-find-cluster-credentials.yaml.gotmpl"
 
   - name: "find-cluster"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -26,7 +36,12 @@ releases:
       - "values-find-cluster.yaml.gotmpl"
 
   - name: "menshen-cluster-credentials"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cnpg-cluster-credentials
+    version: {{ index .Values.charts.versions "cnpg-cluster-credentials" | quote }}
+    {{- else }}
     chart: ../common/charts/cnpg-cluster-credentials
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -35,7 +50,12 @@ releases:
       - "values-menshen-cluster-credentials.yaml.gotmpl"
 
   - name: "menshen-cluster"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/cluster
+    version: {{ index .Values.charts.versions "cluster" | quote }}
+    {{- else }}
     chart: ../common/charts/cluster
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -46,7 +66,12 @@ releases:
       - "values-menshen-cluster.yaml.gotmpl"
 
   - name: "find-valkey"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -57,7 +82,12 @@ releases:
       - "values-find-valkey.yaml.gotmpl"
 
   - name: "menshen-valkey"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/valkey
+    version: {{ index .Values.charts.versions "valkey" | quote }}
+    {{- else }}
     chart: ../common/charts/valkey
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -68,7 +98,12 @@ releases:
       - "values-menshen-valkey.yaml.gotmpl"
 
   - name: "find-opensearch"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/opensearch
+    version: {{ index .Values.charts.versions "opensearch" | quote }}
+    {{- else }}
     chart: ../common/charts/opensearch
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}
@@ -77,7 +112,12 @@ releases:
       - "values-opensearch.yaml.gotmpl"
 
   - name: "menshen"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/menshen
+    version: {{ index .Values.charts.versions "menshen" | quote }}
+    {{- else }}
     chart: charts/menshen
+    {{- end }}
     installed: {{ and .Values.application.find.enabled .Values.application.find.menshen.enabled | toYaml }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
@@ -93,7 +133,12 @@ releases:
       - "values-menshen.yaml.gotmpl"
 
   - name: "find"
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/find
+    version: {{ index .Values.charts.versions "find" | quote }}
+    {{- else }}
     chart: charts/find
+    {{- end }}
     condition: application.find.enabled
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
@@ -118,7 +163,12 @@ releases:
   # the app is switched to external secrets; replaces the inline CNPG/
   # valkey/seaweedfs Secrets rendered by the releases above.
   - name: find-externalsecret
+    {{- if eq .Values.charts.source "oci" }}
+    chart: {{ .Values.charts.registry }}/externalsecret
+    version: {{ index .Values.charts.versions "externalsecret" | quote }}
+    {{- else }}
     chart: ../common/charts/externalsecret
+    {{- end }}
     {{- if .Values.application.find.namespace }}
     namespace: {{ .Values.application.find.namespace }}
     {{- end }}

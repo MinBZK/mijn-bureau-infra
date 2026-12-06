@@ -7,7 +7,7 @@ Real-time video, audio and data for developers
 ## TL;DR
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/livekit/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/livekit-server --version 0.1.0
 ```
 
 ## Introduction
@@ -26,7 +26,7 @@ LiveKit is an open source project that provides scalable, multi-user conferencin
 To install the chart with the release name `my-release`:
 
 ```console
-helm install my-release git+https://github.com/MinBZK/mijn-bureau-infra@helmfile/apps/livekit/charts?ref=main
+helm install my-release oci://ghcr.io/minbzk/charts/livekit-server --version 0.1.0
 ```
 
 The command deploys livekit_server on the Kubernetes cluster in the default configuration. The [Parameters](#parameters) section lists the parameters that can be configured during installation.
@@ -181,10 +181,8 @@ helm install my-release \
   --set livekit_serverUsername=admin \
   --set livekit_serverPassword=password \
   --set mariadb.auth.rootPassword=secretpassword \
-    oci://REGISTRY_NAME/REPOSITORY_NAME/livekit_server
+    oci://ghcr.io/minbzk/charts/livekit-server --version 0.1.0
 ```
-
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 
 The above command sets the livekit_server administrator account username and password to `admin` and `password` respectively. Additionally, it sets the MariaDB `root` user password to `secretpassword`.
 
@@ -193,10 +191,9 @@ The above command sets the livekit_server administrator account username and pas
 Alternatively, a YAML file that specifies the values for the above parameters can be provided while installing the chart. For example,
 
 ```console
-helm install my-release -f values.yaml oci://REGISTRY_NAME/REPOSITORY_NAME/livekit_server
+helm install my-release -f values.yaml oci://ghcr.io/minbzk/charts/livekit-server --version 0.1.0
 ```
 
-> Note: You need to substitute the placeholders `REGISTRY_NAME` and `REPOSITORY_NAME` with a reference to your Helm chart registry and repository. For example, in the case of Bitnami, you need to use `REGISTRY_NAME=registry-1.docker.io` and `REPOSITORY_NAME=bitnamicharts`.
 > **Tip**: You can use the default [values.yaml](https://github.com/bitnami/charts/blob/main/template/CHART_NAME/values.yaml)
 
 ## Troubleshooting

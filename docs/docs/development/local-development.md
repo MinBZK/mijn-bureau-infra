@@ -146,6 +146,14 @@ To render manifests without deploying:
 helmfile -e <environment> template
 ```
 
+Charts are pulled from `oci://ghcr.io/minbzk/charts` by default. When you are working on a chart in this repository, render the working tree instead:
+
+```bash
+CHARTS_SOURCE=local helmfile -e <environment> template
+```
+
+`./scripts/test.sh`, `./scripts/lint.sh` and `./scripts/policy.sh` already default to the local source.
+
 ---
 
 ## 8. More Helmfile Commands

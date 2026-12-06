@@ -78,11 +78,16 @@ def die(message: str) -> NoReturn:
 def run(cmd: list[str], *, capture: bool = True) -> subprocess.CompletedProcess:
   print(f"+ {' '.join(cmd)}", file=sys.stderr)
   try:
+    # The ArgoCD prototype renders the charts from this checkout and publishes
+    # them together with the generated Applications, so do not pull the pinned
+    # OCI charts.
+    env = {**os.environ, "CHARTS_SOURCE": "local"}
     return subprocess.run(
       cmd,
       cwd=REPO_ROOT,
       check=True,
       text=True,
+      env=env,
       stdout=subprocess.PIPE if capture else None,
       stderr=subprocess.PIPE if capture else None,
     )
