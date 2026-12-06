@@ -2,7 +2,7 @@ apiVersion: v2
 name: httproute
 description: Generic Gateway API HTTPRoute for upstream Helm charts that cannot be modified directly
 type: application
-version: 0.1.0
+version: 0.1.1
 dependencies:
   - name: common
     repository: "file://../common"

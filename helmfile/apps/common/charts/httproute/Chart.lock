@@ -2,5 +2,5 @@ dependencies:
 - name: common
   repository: file://../common
   version: 2.31.1
-digest: sha256:2efa788bd3db8b49a927320ddcf484c3cb12a5c99a4691eb02f341884f04f873
-generated: "2026-02-24T00:00:00.000000+00:00"
+digest: sha256:a6ccc9d5888de649536ca95fd52bebb77cd3ba201864d7a7221d239aa379e025
+generated: "2026-12-06T08:08:48.791452+01:00"

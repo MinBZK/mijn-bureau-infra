@@ -27,7 +27,7 @@ charts:
     externalsecret: 0.1.0
     find: 0.1.0
     gateway: 0.1.0
-    httproute: 0.1.0
+    httproute: 0.1.1
     keycloak-config-cli: 0.1.0
     keycloakx: 0.1.0
     ketesa: 0.1.0
