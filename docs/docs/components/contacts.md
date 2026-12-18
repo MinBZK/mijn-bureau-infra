@@ -6,7 +6,7 @@ sidebar_position: 95
 
 _Where this fits: this page covers deployment. How to use it: [Contacts](../user-guide/contacts.md)._
 
-MijnBureau supplies an installation of [Contacts](https://github.com/suitenumerique/contacts),
+MijnBureau supplies an installation of [Contacts](https://github.com/suiteterritoriale/contacts),
 the shared address book from LaSuite. It stores personal and organisation-wide contacts,
 groups and labels, and serves the people and group suggestions that Docs, Drive, Messages and
 Calendars show while sharing or addressing mail.
@@ -14,9 +14,9 @@ Calendars show while sharing or addressing mail.
 ## Availability
 
 Contacts is **disabled by default** (`application.contacts.enabled: false`). The upstream
-project (`suitenumerique/contacts`) only publishes mutable `main` image tags in a private GHCR
-package at the moment, so enabling Contacts requires a public image source. The `demo`
-environment uses the public images that MinBZK builds from its fork:
+project (`suiteterritoriale/contacts`) publishes public multi-arch images at
+`ghcr.io/suiteterritoriale/contacts-{backend,frontend}`, currently only with mutable `main`
+tags. The `demo` environment uses the public images that MinBZK builds from its fork:
 
 ```yaml
 container:
@@ -30,8 +30,7 @@ container:
 
 The `ghcr.io/minbzk/contacts-*` packages are public and multi-arch (amd64/arm64). `main` is
 mutable, so a rollout picks up a newer image when the pods restart. Other installs can either
-point `container.contacts_*` at their own build, or keep the upstream defaults and add a GHCR
-image pull secret for the private packages.
+point `container.contacts_*` at their own build or keep the upstream defaults.
 
 ## Configuration
 
@@ -97,5 +96,5 @@ Setting the allowlist to `"0.0.0.0/0 ::/0"` publishes the admin on the applicati
 
 ## More information
 
-- [Upstream repository](https://github.com/suitenumerique/contacts)
+- [Upstream repository](https://github.com/suiteterritoriale/contacts)
 - [Multi-tenancy and organisations](../security/multi-tenancy.md)

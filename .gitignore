@@ -33,6 +33,7 @@ debug.log
 # Local deployment overlays and secrets — never commit these
 /helmfile/environments/*/*.secrets.yaml
 /helmfile/environments/demo/fundament.yaml.gotmpl
+/helmfile/environments/demo/hertzner.yaml.gotmpl
 
 # Local kind environment (personal, machine-specific)
 /helmfile/environments/local/
