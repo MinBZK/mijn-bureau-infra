@@ -5,24 +5,19 @@
 global:
   imageRegistry: ""
   imagePullSecrets: []
-
 image:
   registry: ghcr.io
   repository: element-hq/element-call
-  tag: v0.29.0
+  tag: v0.30.2
   pullPolicy: Always
   pullSecrets: []
-
 nameOverride: ""
 fullnameOverride: ""
 namespaceOverride: ""
-
 commonLabels: {}
 commonAnnotations: {}
-
 replicaCount: 1
 revisionHistoryLimit: 10
-
 # Element Call runtime configuration, rendered as the SPA's config.json.
 # Keys follow config/config.sample.json upstream.
 config:
@@ -34,25 +29,19 @@ config:
   matrixRtcMode: "compatibility"
   membershipEventExpiryMs: 180000000
   networkErrorRetryMs: 100
-
 containerPorts:
   http: 8080
-
 service:
   type: ClusterIP
   ports:
     http: 80
-
 serviceAccount:
   create: true
   name: ""
-
 resources: {}
 resourcesPreset: "none"
-
 podSecurityContext: {}
 containerSecurityContext: {}
-
 ingress:
   enabled: false
   hostname: ""
@@ -62,7 +51,6 @@ ingress:
   tls: false
   selfSigned: false
   extraTls: []
-
 networkPolicy:
   enabled: true
   # Public static SPA: Element Web embeds it in an iframe; browsers fetch it

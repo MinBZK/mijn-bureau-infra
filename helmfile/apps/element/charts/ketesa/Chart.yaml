@@ -10,7 +10,7 @@ name: ketesa
 description: "A Helm chart for deploying Ketesa, the admin UI for Matrix/Synapse homeservers (formerly Synapse Admin)"
 type: application
 version: 0.1.0
-appVersion: 1.5.2
+appVersion: 1.5.3
 keywords:
   - element
   - matrix

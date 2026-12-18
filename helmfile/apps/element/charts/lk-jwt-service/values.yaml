@@ -5,25 +5,20 @@
 global:
   imageRegistry: ""
   imagePullSecrets: []
-
 # GHCR publishes no version tags; the shas below point at tagged releases.
 image:
   registry: ghcr.io
   repository: element-hq/lk-jwt-service
-  tag: 0.10.0
+  tag: 0.11.0
   pullPolicy: Always
   pullSecrets: []
-
 nameOverride: ""
 fullnameOverride: ""
 namespaceOverride: ""
-
 commonLabels: {}
 commonAnnotations: {}
-
 replicaCount: 1
 revisionHistoryLimit: 10
-
 livekit:
   # Public WebSocket URL of the LiveKit SFU, e.g. wss://livekit.example.com
   url: ""
@@ -45,30 +40,23 @@ livekit:
   # Seconds between pull-based presence re-checks for delegated delayed leave
   # (guards against missed SFU webhooks; 0/empty disables).
   sanityCheckIntervalSeconds: ""
-
 containerPorts:
   http: 8080
-
 service:
   type: ClusterIP
   ports:
     http: 80
-
 serviceAccount:
   create: true
   name: ""
-
 resources: {}
 resourcesPreset: "none"
-
 podSecurityContext: {}
 containerSecurityContext: {}
-
 # Plain templates: no probes abstraction, keep /healthz
 probes:
   initialDelaySeconds: 5
   periodSeconds: 10
-
 ingress:
   enabled: false
   hostname: ""
@@ -78,7 +66,6 @@ ingress:
   tls: false
   selfSigned: false
   extraTls: []
-
 networkPolicy:
   enabled: true
   # Public API: clients (Widget iframes / Element apps) call /sfu/get directly.
