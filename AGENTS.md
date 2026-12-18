@@ -210,7 +210,7 @@ LaSuite Dictaphone: <https://github.com/suitenumerique/dictaphone/tree/main/src/
 Bureaublad: <https://github.com/MinBZK/bureaublad>
 Element Synaps and web: <https://github.com/element-hq/element-docker-demo>
 Livekit: <https://github.com/livekit/livekit>
-LaSuite Contacts: <https://github.com/suitenumerique/contacts>
+LaSuite Contacts: <https://github.com/suiteterritoriale/contacts>
 LaSuite Find: <https://github.com/suitenumerique/find>
 LaSuite Menshen (find dependency, token exchange): <https://github.com/suitenumerique/menshen>
 LaSuite Hub: <https://github.com/suitenumerique/hub>
