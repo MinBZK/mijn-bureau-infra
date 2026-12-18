@@ -1,32 +1,25 @@
 global:
   imageRegistry: ""
   imagePullSecrets: []
-
 image:
   registry: docker.io
   repository: nginx/nginx-unprivileged
   tag: 1.30.6-alpine-slim
   pullPolicy: Always
   pullSecrets: []
-
 nameOverride: ""
 fullnameOverride: ""
 namespaceOverride: ""
-
 commonLabels: {}
 commonAnnotations: {}
-
 replicaCount: 1
 revisionHistoryLimit: 10
-
 podLabels: {}
 podAnnotations: {}
 podSecurityContext: {}
 containerSecurityContext: {}
-
 containerPorts:
   http: 8080
-
 service:
   type: ClusterIP
   ports:
@@ -34,21 +27,17 @@ service:
   targetPort:
     http: http
   annotations: {}
-
 serviceAccount:
   create: true
   name: ""
   annotations: {}
   automountServiceAccountToken: false
-
 resources: {}
 resourcesPreset: "none"
-
 nodeSelector: {}
 tolerations: []
 affinity: {}
 priorityClassName: ""
-
 startupProbe:
   enabled: false
   initialDelaySeconds: 30
@@ -74,12 +63,10 @@ readinessProbe:
 customStartupProbe: {}
 customLivenessProbe: {}
 customReadinessProbe: {}
-
 serverBlock: ""
 extraVolumes: []
 extraVolumeMounts: []
 extraDeploy: []
-
 networkPolicy:
   enabled: true
   allowExternal: true
@@ -88,7 +75,6 @@ networkPolicy:
   extraEgress: []
   ingressNSMatchLabels: {}
   ingressNSPodMatchLabels: {}
-
 ingress:
   enabled: false
   hostname: ""
@@ -103,18 +89,16 @@ ingress:
   extraTls: []
   secrets: []
   extraRules: []
-
 pdb:
   create: false
   minAvailable: ""
   maxUnavailable: ""
-
 metrics:
   enabled: false
   image:
     registry: docker.io
     repository: nginx/nginx-prometheus-exporter
-    tag: 1.5.3
+    tag: 1.5.4
     pullPolicy: Always
   containerPorts:
     metrics: 9113
