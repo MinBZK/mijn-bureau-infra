@@ -8,9 +8,7 @@ global:
   defaultStorageClass: ""
   security:
     allowInsecureImages: false
-
 ## @section Common parameters
-
 kubeVersion: ""
 apiVersions: []
 nameOverride: ""
@@ -26,11 +24,9 @@ diagnosticMode:
     - sleep
   args:
     - infinity
-
 ## @section menshen parameters
 ## Menshen has a single component: the Django ASGI backend (uvicorn) serving
 ## the token exchange/introspection API under /auth/token/ plus the admin.
-
 menshen:
   image:
     registry: docker.io
@@ -47,7 +43,6 @@ menshen:
   args: []
   automountServiceAccountToken: false
   hostAliases: []
-
   livenessProbe:
     enabled: true
     initialDelaySeconds: 10
@@ -69,7 +64,6 @@ menshen:
   customLivenessProbe: {}
   customReadinessProbe: {}
   customStartupProbe: {}
-
   resourcesPreset: "nano"
   resources: {}
   podSecurityContext:
@@ -91,7 +85,6 @@ menshen:
       drop: ["ALL"]
     seccompProfile:
       type: "RuntimeDefault"
-
   podLabels: {}
   podAnnotations: {}
   deploymentAnnotations: {}
@@ -116,12 +109,10 @@ menshen:
   initContainers: []
   extraVolumes: []
   extraVolumeMounts: []
-
   pdb:
     create: true
     minAvailable: ""
     maxUnavailable: ""
-
   autoscaling:
     hpa:
       enabled: false
@@ -137,10 +128,8 @@ menshen:
       minAllowed: {}
       updatePolicy:
         updateMode: Recreate
-
   ## Non-sensitive environment variables, rendered in the chart ConfigMap.
   envVars: {}
-
 service:
   type: ClusterIP
   ports:
@@ -155,7 +144,6 @@ service:
   extraPorts: []
   sessionAffinity: None
   sessionAffinityConfig: {}
-
 networkPolicy:
   enabled: true
   # Menshen is called by other apps' backends (token exchange/introspection).
@@ -167,7 +155,6 @@ networkPolicy:
   ingressPodMatchLabels: {}
   ingressNSMatchLabels: {}
   ingressNSPodMatchLabels: {}
-
 ingress:
   enabled: false
   pathType: Prefix
@@ -183,11 +170,9 @@ ingress:
   extraTls: []
   extraRules: []
   secrets: []
-
 ## @section menshen secrets
 ## Rendered in the chart Secret and env-sourced by all pods (backend and jobs).
 secretEnvVars: {}
-
 ## Declarative service providers and token-exchange rules, applied by the
 ## setup-services hook job (idempotent, mirrors Menshen's create_lasuite_demo).
 setup:
@@ -198,7 +183,6 @@ setup:
   ## rules: [{source: <audienceId>, target: <audienceId>, actions: {<action
   ## scope>: <granted scope>}}]
   rules: []
-
 jobs:
   ttlSecondsAfterFinished: 3600
   backoffLimit: 20
@@ -208,7 +192,6 @@ jobs:
     enabled: true
   setupServices:
     enabled: true
-
 ## JWT signing keys for exchanged tokens (TOKEN_EXCHANGE_JWT_SIGNING_KEYS):
 ## RSA key(s) generated once on the cluster by a pre-install job and kept in a
 ## secret the pods env-load. Rotation = delete the secret and re-run.
@@ -221,7 +204,7 @@ jwtKeys:
   image:
     registry: registry-1.docker.io
     repository: alpine/openssl
-    tag: 3.5.9
+    tag: 3.5.10
     digest: ""
     pullPolicy: IfNotPresent
     pullSecrets: []
@@ -232,7 +215,6 @@ jwtKeys:
     digest: ""
     pullPolicy: IfNotPresent
     pullSecrets: []
-
 serviceAccount:
   create: true
   name: ""

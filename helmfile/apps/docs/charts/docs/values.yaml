@@ -2589,7 +2589,7 @@ jwtKeys:
   image:
     registry: docker.io
     repository: alpine/openssl
-    tag: "3.5.9"
+    tag: "3.5.10"
     pullPolicy: IfNotPresent
     pullSecrets: []
   ## kubectl-bearing image used to publish the keys into the secret; separate
