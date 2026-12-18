@@ -30,7 +30,6 @@ global:
     ## @param global.compatibility.omitEmptySeLinuxOptions If set to true, removes the seLinuxOptions from the securityContexts when it is set to an empty object
     ##
     omitEmptySeLinuxOptions: false
-
 ## @section Common parameters
 
 ## @param kubeVersion Override Kubernetes version reported by .Capabilities
@@ -72,7 +71,6 @@ diagnosticMode:
     - sleep
   args:
     - infinity
-
 ## @section MAS Parameters
 ##
 ## MAS image (distroless, entrypoint /usr/local/bin/mas-cli, runs as non-root)
@@ -87,11 +85,10 @@ diagnosticMode:
 image:
   registry: ghcr.io
   repository: element-hq/matrix-authentication-service
-  tag: 1.30.0
+  tag: 1.31.1
   pullPolicy: IfNotPresent
   pullSecrets: []
   debug: false
-
 ## @param replicaCount Number of MAS replicas to deploy
 ##
 replicaCount: 1
@@ -326,9 +323,7 @@ pdb:
   create: false
   minAvailable: ""
   maxUnavailable: ""
-
 ## @section Traffic Exposure Parameters
-
 service:
   ## @param service.type MAS service type
   ##
@@ -444,7 +439,6 @@ ingress:
   ## @param ingress.extraRules Additional rules to be covered with this ingress record
   ##
   extraRules: []
-
 ## @section Other Parameters
 
 ## ServiceAccount configuration
@@ -470,7 +464,6 @@ metrics:
   ## @param metrics.enabled Enable the MAS Prometheus exporter (`telemetry.metrics.exporter: prometheus`) and the `prometheus` resource on the internal listener
   ##
   enabled: false
-
 ## @section MAS application configuration
 ## Rendered into a ConfigMap (http block, no sensitive values) and a Secret
 ## (all other sections). Sensitive values are referenced from the config via
@@ -613,7 +606,6 @@ config:
   experimental:
     accessTokenTtl: 86400
     compatTokenTtl: 86400
-
 ## @section Key generation Job parameters
 ##
 ## A post-install hook Job generates the MAS cookie-encryption secret and an
@@ -669,7 +661,6 @@ keygenJob:
       tag: 1.37.0-musl
       pullPolicy: IfNotPresent
       pullSecrets: []
-
 ## @section Database bootstrap Job parameters
 ##
 ## A post-install/post-upgrade hook Job that idempotently creates the MAS
@@ -714,7 +705,6 @@ databaseBootstrap:
     tag: "17"
     pullPolicy: IfNotPresent
     pullSecrets: []
-
 ## RBAC for the hook Jobs
 ##
 rbac:
