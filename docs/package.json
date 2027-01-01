@@ -34,8 +34,8 @@
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
-    "typescript": "~7.0.2",
-    "wrangler": "^4.169.0"
+    "typescript": "~7.1.2",
+    "wrangler": "^4.177.0"
   },
   "browserslist": {
     "production": [
